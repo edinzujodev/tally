@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { nextInvoiceNumber, useStore } from '../lib/store.jsx';
 import { useTr } from '../lib/ui.js';
 import { Icon } from '../components/Icon.jsx';
+import ConfirmModal from '../components/ConfirmModal.jsx';
 import { addMonthsISO, dueDateFor, effectiveStatus, formatDate, money, totals } from '../lib/invoice.js';
 import { createNextInvoice } from '../lib/repeat.js';
 
@@ -25,6 +26,7 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState('all');
   const [q, setQ] = useState('');
+  const [deleting, setDeleting] = useState(null);
 
   const rows = useMemo(
     () =>
@@ -132,7 +134,7 @@ export default function Dashboard() {
                         {inv.status === 'draft' ? tr('Mark sent') : tr('Mark paid')}
                       </button>
                     )}
-                    <button className="btn-icon danger" title={tr('Delete')} onClick={() => confirm(tr('Delete {number}?', { number: inv.number })) && dispatch({ type: 'invoice/delete', id: inv.id })}>
+                    <button className="btn-icon danger" title={tr('Delete')} onClick={() => setDeleting(inv)}>
                       <Icon name="trash" size={16} />
                     </button>
                   </td>
@@ -143,6 +145,12 @@ export default function Dashboard() {
           </table>
         )}
       </div>
+
+      {deleting && (
+        <ConfirmModal title={tr('Delete {number}?', { number: deleting.number })} message={tr('This cannot be undone.')}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => { dispatch({ type: 'invoice/delete', id: deleting.id }); setDeleting(null); }} />
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
 import { useTr } from '../lib/ui.js';
 import ClientForm from '../components/ClientForm.jsx';
+import ConfirmModal from '../components/ConfirmModal.jsx';
 import Modal from '../components/Modal.jsx';
 import { Icon } from '../components/Icon.jsx';
 import { money, totals } from '../lib/invoice.js';
@@ -40,13 +41,8 @@ export default function Clients() {
     setEditing(null);
   };
 
-  const remove = (c) => {
-    const n = stats[c.id]?.count || 0;
-    const msg = n
-      ? tr('Delete {name}? {n} invoice(s) keep a copy of the client details.', { name: c.name, n })
-      : tr('Delete {name}?', { name: c.name });
-    if (confirm(msg)) dispatch({ type: 'client/delete', id: c.id });
-  };
+  const [deleting, setDeleting] = useState(null);
+  const remove = (c) => setDeleting(c);
 
   const active = state.clients.length - archivedCount;
 
@@ -125,6 +121,15 @@ export default function Clients() {
         <Modal title={editing === 'new' ? tr('Add client') : tr('Edit {name}', { name: editing.name })} onClose={() => setEditing(null)}>
           <ClientForm initial={editing === 'new' ? null : editing} onSave={save} onCancel={() => setEditing(null)} />
         </Modal>
+      )}
+
+      {deleting && (
+        <ConfirmModal title={tr('Delete {name}?', { name: deleting.name })}
+          message={(stats[deleting.id]?.count || 0)
+            ? tr('{n} invoice(s) keep a copy of the client details.', { n: stats[deleting.id].count })
+            : tr('This cannot be undone.')}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => { dispatch({ type: 'client/delete', id: deleting.id }); setDeleting(null); }} />
       )}
     </div>
   );

@@ -36,7 +36,7 @@ export const BS = {
   "Default footer": "Zadnji red (footer)",
   "Default note ({language})": "Zadana napomena ({language})",
   "Defaults used for every new invoice.": "Zadane vrijednosti za svaku novu fakturu.",
-  "Delete {name}? {n} invoice(s) keep a copy of the client details.": "Obrisati {name}? Faktura: {n} zadržava kopiju podataka o klijentu.",
+  "{n} invoice(s) keep a copy of the client details.": "Faktura: {n} zadržava kopiju podataka o klijentu.",
   "Delete {name}?": "Obrisati {name}?",
   "Delete {number}?": "Obrisati {number}?",
   "Delete": "Obriši",

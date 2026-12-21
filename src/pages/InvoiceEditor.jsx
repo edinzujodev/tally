@@ -14,6 +14,7 @@ import { normLang } from '../lib/i18n.js';
 import { exportElementToPdf } from '../lib/pdf.js';
 import InvoiceDocument from '../components/InvoiceDocument.jsx';
 import ClientForm from '../components/ClientForm.jsx';
+import ConfirmModal from '../components/ConfirmModal.jsx';
 import Modal from '../components/Modal.jsx';
 import { Icon } from '../components/Icon.jsx';
 
@@ -133,6 +134,7 @@ export default function InvoiceEditor() {
   const [dirty, setDirty] = useState(!existing);
   const [clientModal, setClientModal] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [toast, setToast] = useState(location.state?.toast || '');
   const docRef = useRef(null);
   const fileRef = useRef(null);
@@ -226,7 +228,6 @@ export default function InvoiceEditor() {
   };
 
   const remove = () => {
-    if (!confirm(tr('Delete {number}?', { number: inv.number }) + ' ' + tr('This cannot be undone.'))) return;
     dispatch({ type: 'invoice/delete', id: inv.id });
     navigate('/');
   };
@@ -444,7 +445,7 @@ export default function InvoiceEditor() {
         {existing && inv.status !== 'paid' && (
           <button className="btn ghost small" onClick={() => save({ status: 'paid', amountPaid: T.total })}><Icon name="check" /> {tr('Mark paid')}</button>
         )}
-        {existing && <button className="btn ghost small danger" onClick={remove}><Icon name="trash" /> {tr('Delete')}</button>}
+        {existing && <button className="btn ghost small danger" onClick={() => setDeleting(true)}><Icon name="trash" /> {tr('Delete')}</button>}
       </div>
 
       {/* Off-screen render for PDF export */}
@@ -456,6 +457,10 @@ export default function InvoiceEditor() {
         <Modal title={tr('New client')} onClose={() => setClientModal(false)}>
           <ClientForm onSave={createClient} onCancel={() => setClientModal(false)} submitLabel={tr('Create & use client')} />
         </Modal>
+      )}
+      {deleting && (
+        <ConfirmModal title={tr('Delete {number}?', { number: inv.number })} message={tr('This cannot be undone.')}
+          onConfirm={remove} onCancel={() => setDeleting(false)} />
       )}
       {toast && <div className="toast">{toast}</div>}
     </div>

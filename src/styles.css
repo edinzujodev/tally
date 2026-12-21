@@ -336,3 +336,4 @@ tr.archived td, .archived .client-name { opacity: 0.55; }
 .setup-option:hover:not(:disabled) { border-color: var(--brand, #0f766e); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
 .setup-option span { color: var(--muted); font-size: 13.5px; }
 .setup-error { color: #b42318; }
+.confirm-text { margin: 0 0 18px; color: var(--ink-2); line-height: 1.5; }
