@@ -1,6 +1,7 @@
 # Tally
 
 [![CI](https://github.com/edinzujodev/tally/actions/workflows/ci.yml/badge.svg)](https://github.com/edinzujodev/tally/actions/workflows/ci.yml)
+[![Live demo](https://img.shields.io/badge/live%20demo-Vercel-black?logo=vercel)](https://tally-zeta-sable.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 Tally is a self-hosted invoicing app **powered by a Rust server** (axum + SQLite) with a React interface. Add your clients, write an invoice, and download it as a PDF, in English, Bosnian, German, French or Spanish.
@@ -8,6 +9,8 @@ Tally is a self-hosted invoicing app **powered by a Rust server** (axum + SQLite
 [![Rust](https://img.shields.io/badge/server-Rust-b7410e?logo=rust&logoColor=white)](server)
 [![SQLite](https://img.shields.io/badge/database-SQLite-003b57?logo=sqlite&logoColor=white)](server)
 [![React](https://img.shields.io/badge/UI-React-149eca?logo=react&logoColor=white)](src)
+
+**[Try the live demo](https://tally-zeta-sable.vercel.app)**, no sign-up needed. Your data stays in your own browser.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -73,7 +76,7 @@ Your data lives in `data/tally.db` (not committed to Git). Tally copies it once 
 
 ## Public demo
 
-The app can also run as a public demo on [Vercel](https://vercel.com). That build uses `VITE_STORAGE=browser`, so there is no server and no shared database. Each visitor's data stays in their own browser, and nobody else can see it. The demo build is configured in [vercel.json](vercel.json).
+The [live demo](https://tally-zeta-sable.vercel.app) runs on [Vercel](https://vercel.com). It is the same app built with `VITE_STORAGE=browser`, so there is no server and no shared database. Each visitor's data stays in their own browser, and nobody else can see it. The demo build is configured in [vercel.json](vercel.json).
 
 ## Project layout
 
