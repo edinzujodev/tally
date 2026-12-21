@@ -4,7 +4,7 @@ import InvoiceEditor from './pages/InvoiceEditor.jsx';
 import TimeTracking from './pages/TimeTracking.jsx';
 import Configuration from './pages/Configuration.jsx';
 import Clients from './pages/Clients.jsx';
-import { useStore } from './lib/store.jsx';
+import { STORAGE_MODE, useStore } from './lib/store.jsx';
 import { Icon } from './components/Icon.jsx';
 
 const NAV = [
@@ -38,6 +38,7 @@ export default function App() {
         <div className="sidebar-foot">
           <div className="biz-name">{state.profile.name || 'Your business'}</div>
           <div className="muted small">{[state.profile.city, state.profile.country].filter(Boolean).join(', ')}</div>
+          {STORAGE_MODE === 'browser' && <div className="demo-note">Demo: your data stays in this browser only.</div>}
         </div>
       </aside>
       <main className="content">

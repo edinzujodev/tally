@@ -319,3 +319,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); box-sha
 
 .period-pop { min-width: 0; padding: 8px; --rdp-accent-color: var(--accent); --rdp-day-width: 34px; --rdp-day-height: 34px; font-size: 13px; }
 .period-foot { display: flex; justify-content: space-between; align-items: center; padding: 4px 4px 0; }
+
+.db-message { padding: 40px; text-align: center; color: var(--muted); }
+.db-error { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 50; background: #b42318; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 13px; }
+
+.demo-note { margin-top: 8px; font-size: 11px; line-height: 1.35; color: #9fb4b0; border-top: 1px solid rgba(255,255,255,.1); padding-top: 8px; }

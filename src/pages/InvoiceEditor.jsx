@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { formatInvoiceNumber, nextNumberFor, uid, useStore } from '../lib/store.jsx';
 import {
@@ -29,6 +29,18 @@ function withRate(items, client) {
 
 const toISO = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const fromISO = (iso) => (iso ? new Date(iso + 'T00:00:00') : undefined);
+
+// A textarea that grows to fit its text, so long descriptions are never cut off.
+function AutoGrow(props) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${el.scrollHeight}px`;
+  }, [props.value]);
+  return <textarea ref={ref} {...props} />;
+}
 
 function PeriodPicker({ item, t, lang, onChange }) {
   const [open, setOpen] = useState(false);
@@ -359,7 +371,7 @@ export default function InvoiceEditor() {
           </div>
           {inv.items.map((it) => (
             <div className="item-row" key={it.id}>
-              <textarea rows={1} className="ix" placeholder="Item or service description" value={it.description}
+              <AutoGrow rows={1} className="ix" placeholder="Item or service description" value={it.description}
                 onChange={(e) => updateItem(it.id, { description: e.target.value })} />
               <PeriodPicker item={it} t={t} lang={inv.language} onChange={(patch) => updateItem(it.id, patch)} />
               <input className="ix num" type="number" min="0" step="any" value={it.quantity}
