@@ -3,7 +3,11 @@
 [![CI](https://github.com/edinzujodev/tally/actions/workflows/ci.yml/badge.svg)](https://github.com/edinzujodev/tally/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Tally is a small app for making your own invoices. Add your clients, write an invoice, and download it as a PDF. It works in English, Bosnian, German, French and Spanish.
+Tally is a self-hosted invoicing app **powered by a Rust server** (axum + SQLite) with a React interface. Add your clients, write an invoice, and download it as a PDF, in English, Bosnian, German, French or Spanish.
+
+[![Rust](https://img.shields.io/badge/server-Rust-b7410e?logo=rust&logoColor=white)](server)
+[![SQLite](https://img.shields.io/badge/database-SQLite-003b57?logo=sqlite&logoColor=white)](server)
+[![React](https://img.shields.io/badge/UI-React-149eca?logo=react&logoColor=white)](src)
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -22,14 +26,18 @@ All screenshots use made-up demo data.
 - Dashboard with three charts (invoiced per month, by status, top clients) and an Invoices page to add and manage invoices
 - Safe data: automatic daily backup, JSON backup and restore, CSV export
 
-![Configuration](docs/screenshots/configuration.png)
+## Screenshots
 
 <p>
+  <img src="docs/screenshots/invoices.png" alt="Invoices list" width="49%">
   <img src="docs/screenshots/editor.png" alt="Invoice editor" width="49%">
+</p>
+<p>
+  <img src="docs/screenshots/configuration.png" alt="Configuration" width="49%">
   <img src="docs/screenshots/invoice-en.png" alt="Printed invoice in English" width="49%">
 </p>
 
-The PDF comes out in the invoice's language (here Bosnian):
+The PDF comes out in the invoice's language, here Bosnian:
 
 <img src="docs/screenshots/invoice-bs.png" alt="Printed invoice in Bosnian" width="49%">
 
@@ -56,8 +64,8 @@ While developing, `npm run dev` starts the server and Vite with live reload (htt
 
 ## How it works
 
+- **Server (Rust):** a small program ([server/](server)) built with axum and SQLite. It serves the app, saves your data to `data/tally.db`, takes a daily backup and has its own test suite.
 - **App:** React 18 and Vite. PDF export runs in the browser.
-- **Server:** a small Rust program ([server/](server)) built with axum and SQLite. It serves the app and saves your data to `data/tally.db`.
 - **Private by default:** the server listens on `127.0.0.1` only, so nothing else on your network can reach your invoices, and it refuses requests that come from other websites.
 - **Settings:** `PORT` (default 5180), `TALLY_DB` (database file) and `TALLY_DIST` (built app folder), `TALLY_NO_OPEN` (set it to stop the browser opening on start).
 
@@ -65,7 +73,7 @@ Your data lives in `data/tally.db` (not committed to Git). Tally copies it once 
 
 ## Public demo
 
-The hosted demo is the same app built with `VITE_STORAGE=browser`, so there is no server and no shared database. Each visitor's data stays in their own browser, and nobody else can see it. The demo build is configured in [vercel.json](vercel.json).
+The app can also run as a public demo on [Vercel](https://vercel.com). That build uses `VITE_STORAGE=browser`, so there is no server and no shared database. Each visitor's data stays in their own browser, and nobody else can see it. The demo build is configured in [vercel.json](vercel.json).
 
 ## Project layout
 
