@@ -1,3 +1,5 @@
+import { uid } from './id.js';
+
 // ---------- Currencies (full ISO 4217 list from the browser, with a fallback) ----------
 const FALLBACK_CURRENCIES =
   'AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XOF XPF YER ZAR ZMW ZWL'.split(
@@ -62,6 +64,18 @@ export function addDays(iso, days) {
   return `${y}-${m}-${day}`;
 }
 
+const pad2 = (n) => String(n).padStart(2, '0');
+
+// Same day in another month; the last day of the month when that day does not exist (31 Jan + 1 month = 28 Feb).
+export function addMonthsISO(iso, months) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const total = y * 12 + (m - 1) + months;
+  const year = Math.floor(total / 12);
+  const month = total % 12;
+  const lastDay = new Date(year, month + 1, 0).getDate();
+  return `${year}-${pad2(month + 1)}-${pad2(Math.min(d, lastDay))}`;
+}
+
 export function dueDateFor(inv) {
   if (inv.terms === 'custom') return inv.customDueDate || inv.date;
   if (inv.terms === 'receipt') return inv.date;
@@ -122,7 +136,7 @@ export function effectiveStatus(inv) {
 }
 
 export function newItem(patch = {}) {
-  return { id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()), description: '', quantity: 1, unit: 'hrs', rate: 0, dateFrom: '', dateTo: '', ...patch };
+  return { id: uid(), description: '', quantity: 1, unit: 'hrs', rate: 0, dateFrom: '', dateTo: '', ...patch };
 }
 
 export function periodText(it) {

@@ -1,5 +1,8 @@
 # Tally
 
+[![CI](https://github.com/edinzujodev/tally/actions/workflows/ci.yml/badge.svg)](https://github.com/edinzujodev/tally/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 Tally is a small app for making your own invoices. Add your clients, write an invoice, and download it as a PDF. It works in English and Bosnian.
 
 ![Dashboard](docs/screenshots/dashboard.png)
@@ -8,14 +11,18 @@ All screenshots use made-up demo data.
 
 ## Features
 
-- Invoices in English or Bosnian, exported to PDF
-- Clients with their own currency and hourly rate
+- Invoices in English or Bosnian, exported to PDF; the app itself can also be shown in Bosnian
+- Clients with their own currency and hourly rate; archive clients you no longer bill
 - Currencies: BAM, EUR, USD, GBP, CHF, JPY
 - Line items per hour or per service, each with a date range
-- Taxes, amount paid and balance due
+- Taxes with one-click presets (for example PDV 17%), amount paid and balance due
+- Payment details (bank account, IBAN) printed on every invoice
+- Invoice numbers you control: prefix, digits and an optional year
+- Monthly repeat: create next month's invoice as a draft with one click
 - Dashboard of outstanding, overdue and paid invoices
-- Time tracking that turns tracked hours into invoice lines
-- Configuration page for your logo, business details, default notes and footer
+- Safe data: automatic daily backup, JSON backup and restore, CSV export
+
+![Configuration](docs/screenshots/configuration.png)
 
 <p>
   <img src="docs/screenshots/editor.png" alt="Invoice editor" width="49%">
@@ -26,7 +33,13 @@ The PDF comes out in the invoice's language:
 
 <img src="docs/screenshots/invoice-bs.png" alt="Printed invoice in Bosnian" width="49%">
 
-## Run it on your computer
+## Download
+
+Grab the zip for your system from [Releases](https://github.com/edinzujodev/tally/releases), unzip it and run `tally-server`. No Node.js or Rust needed. Tally opens in your browser at http://localhost:5180.
+
+The programs are not code-signed, so Windows SmartScreen or macOS Gatekeeper may warn you the first time. You can also build it yourself, as below.
+
+## Run it from source
 
 You need [Node.js](https://nodejs.org) 20 or newer and [Rust](https://rustup.rs).
 
@@ -46,9 +59,9 @@ While developing, `npm run dev` starts the server and Vite with live reload (htt
 - **App:** React 18 and Vite. PDF export runs in the browser.
 - **Server:** a small Rust program ([server/](server)) built with axum and SQLite. It serves the app and saves your data to `data/tally.db`.
 - **Private by default:** the server listens on `127.0.0.1` only, so nothing else on your network can reach your invoices, and it refuses requests that come from other websites.
-- **Settings:** `PORT` (default 5180), `TALLY_DB` (database file) and `TALLY_DIST` (built app folder).
+- **Settings:** `PORT` (default 5180), `TALLY_DB` (database file) and `TALLY_DIST` (built app folder), `TALLY_NO_OPEN` (set it to stop the browser opening on start).
 
-To back up your data, stop Tally and copy `data/tally.db`. The file is not committed to Git.
+Your data lives in `data/tally.db` (not committed to Git). Tally copies it once a day to `data/backups/` and keeps the last 14. You can also download a JSON backup from Configuration.
 
 ## Public demo
 
@@ -62,3 +75,5 @@ The hosted demo is the same app built with `VITE_STORAGE=browser`, so there is n
 | `server/` | The Rust server and SQLite storage |
 | `scripts/` | `npm start` and `npm run dev` |
 | `docs/screenshots/` | Images used in this README |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and the [changelog](CHANGELOG.md). Tally is released under the [MIT license](LICENSE).

@@ -23,7 +23,9 @@ if (!existsSync(exe)) {
 }
 
 // The server is started directly (not through cargo) so that stopping this script also stops it.
-const children = [spawn(exe, [], { stdio: 'inherit' })];
+// In dev mode Vite opens the browser, so the server stays quiet.
+const env = mode === 'dev' ? { ...process.env, TALLY_NO_OPEN: '1' } : process.env;
+const children = [spawn(exe, [], { stdio: 'inherit', env })];
 if (mode === 'dev') children.push(spawn(process.execPath, vite, { stdio: 'inherit' }));
 
 const stop = () => children.forEach((c) => c.kill());

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
+import { useTr } from '../lib/ui.js';
 import ClientForm from '../components/ClientForm.jsx';
 import Modal from '../components/Modal.jsx';
 import { Icon } from '../components/Icon.jsx';
@@ -8,15 +9,17 @@ import { money, totals } from '../lib/invoice.js';
 
 export default function Clients() {
   const { state, dispatch } = useStore();
+  const tr = useTr();
   const [editing, setEditing] = useState(null); // client object or 'new'
   const [q, setQ] = useState('');
+  const [showArchived, setShowArchived] = useState(false);
 
   const stats = useMemo(() => {
     const m = {};
     for (const inv of state.invoices) {
       if (!inv.clientId) continue;
       const t = totals(inv);
-      m[inv.clientId] ||= { count: 0, outstanding: {}, };
+      m[inv.clientId] ||= { count: 0, outstanding: {} };
       m[inv.clientId].count++;
       if (inv.status !== 'paid' && inv.status !== 'draft' && t.balance > 0) {
         m[inv.clientId].outstanding[inv.currency] = (m[inv.clientId].outstanding[inv.currency] || 0) + t.balance;
@@ -25,8 +28,11 @@ export default function Clients() {
     return m;
   }, [state.invoices]);
 
-  const list = state.clients.filter((c) =>
-    [c.name, c.email, c.city, c.country].join(' ').toLowerCase().includes(q.toLowerCase())
+  const archivedCount = state.clients.filter((c) => c.archived).length;
+  const list = state.clients.filter(
+    (c) =>
+      (showArchived || !c.archived) &&
+      [c.name, c.email, c.city, c.country].join(' ').toLowerCase().includes(q.toLowerCase())
   );
 
   const save = (client) => {
@@ -37,45 +43,58 @@ export default function Clients() {
   const remove = (c) => {
     const n = stats[c.id]?.count || 0;
     const msg = n
-      ? `Delete ${c.name}? ${n} invoice(s) keep a copy of the client details.`
-      : `Delete ${c.name}?`;
+      ? tr('Delete {name}? {n} invoice(s) keep a copy of the client details.', { name: c.name, n })
+      : tr('Delete {name}?', { name: c.name });
     if (confirm(msg)) dispatch({ type: 'client/delete', id: c.id });
   };
+
+  const active = state.clients.length - archivedCount;
 
   return (
     <div className="page">
       <header className="page-head">
         <div>
-          <h1>Clients</h1>
-          <p className="muted">{state.clients.length} client{state.clients.length === 1 ? '' : 's'}</p>
+          <h1>{tr('Clients')}</h1>
+          <p className="muted">
+            {active === 1 ? tr('{n} client', { n: active }) : tr('{n} clients', { n: active })}
+            {archivedCount > 0 && ` · ${tr('{n} archived', { n: archivedCount })}`}
+          </p>
         </div>
-        <button className="btn primary" onClick={() => setEditing('new')}><Icon name="plus" /> Add client</button>
+        <button className="btn primary" onClick={() => setEditing('new')}><Icon name="plus" /> {tr('Add client')}</button>
       </header>
 
       {state.clients.length === 0 ? (
         <div className="empty card">
-          <h3>No clients yet</h3>
-          <p className="muted">Add the people and companies you bill. You can also create a client right from the invoice editor.</p>
-          <button className="btn primary" onClick={() => setEditing('new')}><Icon name="plus" /> Add your first client</button>
+          <h3>{tr('No clients yet')}</h3>
+          <p className="muted">{tr('Add the people and companies you bill. You can also create a client right from the invoice editor.')}</p>
+          <button className="btn primary" onClick={() => setEditing('new')}><Icon name="plus" /> {tr('Add your first client')}</button>
         </div>
       ) : (
         <div className="card">
           <div className="toolbar">
-            <input className="search" placeholder="Search clients…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="search" placeholder={tr('Search clients…')} value={q} onChange={(e) => setQ(e.target.value)} />
+            {archivedCount > 0 && (
+              <label className="check">
+                <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} /> {tr('Show archived')}
+              </label>
+            )}
           </div>
           <table className="table clickable">
             <thead>
-              <tr><th>Client</th><th>Contact</th><th>Location</th><th className="num">Hourly rate</th><th className="num">Invoices</th><th className="num">Outstanding</th><th /></tr>
+              <tr>
+                <th>{tr('Client')}</th><th>{tr('Contact')}</th><th>{tr('Location')}</th><th className="num">{tr('Hourly rate')}</th>
+                <th className="num">{tr('Invoices')}</th><th className="num">{tr('Outstanding')}</th><th />
+              </tr>
             </thead>
             <tbody>
               {list.map((c) => {
                 const s = stats[c.id];
                 const out = s ? Object.entries(s.outstanding) : [];
                 return (
-                  <tr key={c.id} onClick={() => setEditing(c)}>
+                  <tr key={c.id} className={c.archived ? 'archived' : ''} onClick={() => setEditing(c)}>
                     <td>
-                      <div className="strong">{c.name}</div>
-                      {c.vatId && <div className="muted small">VAT {c.vatId}</div>}
+                      <div className="strong">{c.name} {c.archived && <span className="pill status-draft">{tr('Archived')}</span>}</div>
+                      {c.vatId && <div className="muted small">{tr('VAT {id}', { id: c.vatId })}</div>}
                     </td>
                     <td>
                       <div>{c.contactName}</div>
@@ -86,21 +105,24 @@ export default function Clients() {
                     <td className="num">{s?.count || 0}</td>
                     <td className="num">{out.length ? out.map(([cur, v]) => <div key={cur}>{money(v, cur)}</div>) : <span className="muted">—</span>}</td>
                     <td className="row-actions" onClick={(e) => e.stopPropagation()}>
-                      <Link className="btn small ghost" to={`/invoices/new?client=${c.id}`}>New invoice</Link>
-                      <button className="btn-icon" title="Edit" onClick={() => setEditing(c)}><Icon name="edit" /></button>
-                      <button className="btn-icon danger" title="Delete" onClick={() => remove(c)}><Icon name="trash" /></button>
+                      {!c.archived && <Link className="btn small ghost" to={`/invoices/new?client=${c.id}`}>{tr('New invoice')}</Link>}
+                      <button className="btn-icon" title={c.archived ? tr('Restore') : tr('Archive')} onClick={() => dispatch({ type: 'client/archive', id: c.id, archived: !c.archived })}>
+                        <Icon name="archive" />
+                      </button>
+                      <button className="btn-icon" title={tr('Edit')} onClick={() => setEditing(c)}><Icon name="edit" /></button>
+                      <button className="btn-icon danger" title={tr('Delete')} onClick={() => remove(c)}><Icon name="trash" /></button>
                     </td>
                   </tr>
                 );
               })}
-              {list.length === 0 && <tr><td colSpan={7} className="muted center">No clients match “{q}”.</td></tr>}
+              {list.length === 0 && <tr><td colSpan={7} className="muted center">{tr('No clients match “{q}”.', { q })}</td></tr>}
             </tbody>
           </table>
         </div>
       )}
 
       {editing && (
-        <Modal title={editing === 'new' ? 'Add client' : `Edit ${editing.name}`} onClose={() => setEditing(null)}>
+        <Modal title={editing === 'new' ? tr('Add client') : tr('Edit {name}', { name: editing.name })} onClose={() => setEditing(null)}>
           <ClientForm initial={editing === 'new' ? null : editing} onSave={save} onCancel={() => setEditing(null)} />
         </Modal>
       )}

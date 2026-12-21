@@ -5,5 +5,7 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins: [react()],
   optimizeDeps: { include: ['html2canvas', 'jspdf', 'react-day-picker', 'date-fns/locale/bs', 'date-fns/locale/en-GB'] },
+  // globals: works around a Windows quirk (lowercase drive letter) that breaks "describe" otherwise
+  test: { globals: true, include: ['src/**/*.test.js'] },
   server: { port: 5173, open: true, proxy: { '/api': 'http://127.0.0.1:5180' } },
 });

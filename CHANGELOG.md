@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.2.0
+
+### Added
+- Payment details (bank account, IBAN) in Configuration and on every invoice
+- Invoice numbering settings: prefix, number of digits, optional year
+- Tax presets, such as PDV 17%, as one-click buttons on the invoice
+- Archive clients you no longer bill, and bring them back later
+- Monthly repeat: create next month's invoice as a draft with one click
+- Download a JSON backup, restore from it, and export invoices as CSV
+- Automatic daily database backup in `data/backups` (the last 14 days are kept)
+- The app itself can be shown in Bosnian
+- Tests for the app and the server, and GitHub Actions checks
+- Ready-to-run downloads for Windows, Linux and macOS (no Rust needed)
+
+### Removed
+- Time tracking. Tally is for writing invoices.
+
+## 0.1.0
+
+- Invoices in English or Bosnian with PDF export
+- Clients with their own currency and hourly rate
+- Rust server with SQLite storage, and a public demo that keeps data in the browser

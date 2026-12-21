@@ -82,6 +82,12 @@ const InvoiceDocument = forwardRef(function InvoiceDocument({ invoice }, ref) {
       </div>
 
       <div className="doc-bottom">
+        {invoice.bank && (
+          <div className="doc-note">
+            <div className="doc-label">{t.paymentDetails}</div>
+            <div className="pre">{invoice.bank}</div>
+          </div>
+        )}
         {invoice.note && (
           <div className="doc-note">
             <div className="doc-label">{t.note}</div>
