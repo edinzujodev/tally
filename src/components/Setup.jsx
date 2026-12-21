@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { translate } from '../lib/ui.js';
+import { normLang } from '../lib/i18n.js';
 
 // Shown once, the first time Tally runs (and when the user asks to change it).
 export default function Setup({ onChoose }) {
-  const lang = navigator.language?.startsWith('bs') ? 'bs-BA' : 'en-US';
+  const lang = normLang(navigator.language);
   const tr = (text) => translate(lang, text);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);

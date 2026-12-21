@@ -3,7 +3,7 @@
 [![CI](https://github.com/edinzujodev/tally/actions/workflows/ci.yml/badge.svg)](https://github.com/edinzujodev/tally/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Tally is a small app for making your own invoices. Add your clients, write an invoice, and download it as a PDF. It works in English and Bosnian.
+Tally is a small app for making your own invoices. Add your clients, write an invoice, and download it as a PDF. It works in English, Bosnian, German, French and Spanish.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
@@ -11,7 +11,7 @@ All screenshots use made-up demo data.
 
 ## Features
 
-- Invoices in English or Bosnian, exported to PDF; the app itself can also be shown in Bosnian
+- Invoices in English, Bosnian, German, French or Spanish, exported to PDF; the app itself can be shown in any of them
 - Clients with their own currency and hourly rate; archive clients you no longer bill
 - Currencies: BAM, EUR, USD, GBP, CHF, JPY
 - Line items per hour or per service, each with a date range
@@ -29,7 +29,7 @@ All screenshots use made-up demo data.
   <img src="docs/screenshots/invoice-en.png" alt="Printed invoice in English" width="49%">
 </p>
 
-The PDF comes out in the invoice's language:
+The PDF comes out in the invoice's language (here Bosnian):
 
 <img src="docs/screenshots/invoice-bs.png" alt="Printed invoice in Bosnian" width="49%">
 

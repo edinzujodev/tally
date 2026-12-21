@@ -8,8 +8,13 @@ import {
 } from '../lib/invoice.js';
 import { DayPicker } from 'react-day-picker';
 import 'react-day-picker/style.css';
-import { bs as bsLocale } from 'date-fns/locale/bs';
+import { bs } from 'date-fns/locale/bs';
 import { enGB } from 'date-fns/locale/en-GB';
+import { de } from 'date-fns/locale/de';
+import { fr } from 'date-fns/locale/fr';
+import { es } from 'date-fns/locale/es';
+
+const DAY_LOCALES = { 'bs-BA': bs, 'de-DE': de, 'fr-FR': fr, 'es-ES': es };
 import { normLang } from '../lib/i18n.js';
 import { exportElementToPdf } from '../lib/pdf.js';
 import InvoiceDocument from '../components/InvoiceDocument.jsx';
@@ -74,7 +79,7 @@ function PeriodPicker({ item, t, lang, onChange }) {
       </button>
       {open && (
         <div className="period-pop">
-          <DayPicker mode="range" selected={selected} onSelect={pick} locale={normLang(lang) === 'bs-BA' ? bsLocale : enGB}
+          <DayPicker mode="range" selected={selected} onSelect={pick} locale={DAY_LOCALES[normLang(lang)] || enGB}
             weekStartsOn={1} defaultMonth={selected.from || new Date()} showOutsideDays />
           <div className="period-foot">
             <span className="muted small">{item.dateFrom && !item.dateTo ? t.to + '…' : ''}</span>

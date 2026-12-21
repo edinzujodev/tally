@@ -25,7 +25,7 @@ GitHub Actions runs the same checks.
 
 ## Translations
 
-The app is written in English. Bosnian text lives in `src/lib/ui-bs.js`, keyed by the English text. Wrap new text in `tr('...')` and add its Bosnian version there. Text without a translation shows in English.
+The app is written in English. Other languages live in `src/lib/ui-bs.js`, `ui-de.js`, `ui-fr.js` and `ui-es.js`, keyed by the English text. Wrap new text in `tr('...')` and add its translation to every file; a test fails if one is missing. Invoice wording is in `src/lib/i18n.js`. To add a language, add it there, add a `ui-xx.js` dictionary and register it in `src/lib/ui.js`.
 
 ## Your data
 

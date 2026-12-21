@@ -1,5 +1,6 @@
 import { DEFAULT_NUMBERING, nextNumber, normalizeNumbering } from './numbering.js';
 import { uid } from './id.js';
+import { normLang } from './i18n.js';
 
 export const defaultProfile = {
   name: '',
@@ -15,22 +16,26 @@ export const defaultProfile = {
   defaultCurrency: 'BAM',
   defaultLanguage: 'en-US',
   defaultFooter: '',
-  defaultNotes: { 'en-US': 'Thank you for your business.', 'bs-BA': 'Hvala na saradnji.' },
+  defaultNotes: {
+    'en-US': 'Thank you for your business.',
+    'bs-BA': 'Hvala na saradnji.',
+    'de-DE': 'Vielen Dank für Ihr Vertrauen.',
+    'fr-FR': 'Merci pour votre confiance.',
+    'es-ES': 'Gracias por su confianza.',
+  },
   numbering: DEFAULT_NUMBERING,
   taxPresets: [],
 };
 
 export const initialState = { profile: defaultProfile, clients: [], invoices: [] };
 
-const bosnianOrEnglish = (code) => (String(code).startsWith('bs') ? 'bs-BA' : 'en-US');
-
 // Fills in anything missing, so data saved by an older version keeps working.
 export function migrateProfile(p = {}) {
   const profile = { ...defaultProfile, ...p, defaultNotes: { ...defaultProfile.defaultNotes, ...(p.defaultNotes || {}) } };
   if (p.defaultNote && !p.defaultNotes) profile.defaultNotes['en-US'] = p.defaultNote;
   delete profile.defaultNote;
-  profile.defaultLanguage = bosnianOrEnglish(profile.defaultLanguage);
-  profile.uiLanguage = bosnianOrEnglish(profile.uiLanguage);
+  profile.defaultLanguage = normLang(profile.defaultLanguage);
+  profile.uiLanguage = normLang(profile.uiLanguage);
   profile.numbering = normalizeNumbering(p.numbering);
   profile.taxPresets = Array.isArray(p.taxPresets) ? p.taxPresets : [];
   return profile;
