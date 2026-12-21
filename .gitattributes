@@ -3,4 +3,4 @@ src/** linguist-vendored
 public/** linguist-vendored
 scripts/** linguist-vendored
 index.html linguist-vendored
-vite.config.js linguist-vendored
+vite.config.ts linguist-vendored

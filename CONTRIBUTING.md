@@ -25,7 +25,7 @@ GitHub Actions runs the same checks.
 
 ## Translations
 
-The app is written in English. Other languages live in `src/lib/ui-bs.js`, `ui-de.js`, `ui-fr.js` and `ui-es.js`, keyed by the English text. Wrap new text in `tr('...')` and add its translation to every file; a test fails if one is missing. Invoice wording is in `src/lib/i18n.js`. To add a language, add it there, add a `ui-xx.js` dictionary and register it in `src/lib/ui.js`.
+The app is written in English. Other languages live in `src/lib/ui-bs.ts`, `ui-de.ts`, `ui-fr.ts` and `ui-es.ts`, keyed by the English text. Wrap new text in `tr('...')` and add its translation to every file; a test fails if one is missing. Invoice wording is in `src/lib/i18n.ts`. To add a language, add it there, add a `ui-xx.ts` dictionary and register it in `src/lib/ui.ts`.
 
 ## Your data
 

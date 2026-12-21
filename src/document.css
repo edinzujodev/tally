@@ -1,0 +1,26 @@
+/* The printed invoice (also what becomes the PDF). Kept independent of the app theme on purpose. */
+.pre { white-space: pre-wrap; }
+.offscreen { position: fixed; left: -10000px; top: 0; }
+.doc { width: 794px; min-height: 1120px; padding: 60px 64px; background: #fff; color: #17201e; font-size: 12.5px; line-height: 1.5; position: relative; font-family: 'Inter', system-ui, sans-serif; padding-bottom: 40px; display: flex; flex-direction: column; }
+.doc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 36px; }
+.doc-title { font-size: 34px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.doc-number { color: #4b5654; font-size: 14px; margin-top: 2px; }
+.doc-logo { max-width: 200px; max-height: 100px; object-fit: contain; }
+.doc-parties { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; margin-bottom: 30px; }
+.doc-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #7a8583; font-weight: 600; margin-bottom: 6px; }
+.doc-strong { font-weight: 700; font-size: 13.5px; }
+.doc-meta > div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
+.doc-meta span { color: #7a8583; }
+.doc-items { width: 100%; border-collapse: collapse; }
+.doc-items th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: #fff; background: #10201d; padding: 9px 10px; }
+.doc-items th.num { text-align: right; }
+.doc-items td { padding: 10px; border-bottom: 1px solid #e2e7e5; vertical-align: top; }
+.doc-totals { width: 300px; margin: 18px 0 0 auto; }
+.doc-totals > div { display: flex; justify-content: space-between; padding: 5px 10px; }
+.doc-total { border-top: 1px solid #17201e; font-weight: 700; font-size: 14px; margin-top: 4px; padding-top: 9px !important; }
+.doc-balance { background: #e3f2ef; color: #0f766e; font-weight: 700; font-size: 15px; border-radius: 6px; margin-top: 6px; padding: 9px 10px !important; }
+.doc-bottom { margin-top: auto; padding-top: 36px; }
+.doc-note { margin-bottom: 24px; }
+.doc-footer { border-top: 1px solid #e2e7e5; padding-top: 12px; text-align: center; color: #4b5654; font-size: 11.5px; }
+.doc img { display: block; }
+.doc table { border-collapse: collapse; }

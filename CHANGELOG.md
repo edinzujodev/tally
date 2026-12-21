@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rebuilt the interface with shadcn/ui (Radix + Tailwind CSS), Recharts and Lucide icons: sidebar layout, cards, tables, dialogs and toasts
+- The whole UI is now TypeScript, with `npm run typecheck` in CI
 - An Invoices page (with the Add invoice button); the Dashboard now shows three charts instead of the invoice list
 - German, French and Spanish, for invoices and for the app itself
 - First-run setup: choose a database on this computer or this browser

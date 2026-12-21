@@ -4,7 +4,7 @@
 [![Live demo](https://img.shields.io/badge/live%20demo-Vercel-black?logo=vercel)](https://tally-zeta-sable.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-Tally is a self-hosted invoicing app **powered by a Rust server** (axum + SQLite) with a React interface. Add your clients, write an invoice, and download it as a PDF, in English, Bosnian, German, French or Spanish.
+Tally is a self-hosted invoicing app **powered by a Rust server** (axum + SQLite) with a React + TypeScript interface. Add your clients, write an invoice, and download it as a PDF, in English, Bosnian, German, French or Spanish.
 
 [![Rust](https://img.shields.io/badge/server-Rust-b7410e?logo=rust&logoColor=white)](server)
 [![SQLite](https://img.shields.io/badge/database-SQLite-003b57?logo=sqlite&logoColor=white)](server)
@@ -68,7 +68,7 @@ While developing, `npm run dev` starts the server and Vite with live reload (htt
 ## How it works
 
 - **Server (Rust):** a small program ([server/](server)) built with axum and SQLite. It serves the app, saves your data to `data/tally.db`, takes a daily backup and has its own test suite.
-- **App:** React 18 and Vite. PDF export runs in the browser.
+- **App:** React 18, TypeScript, Vite, Tailwind CSS and shadcn/ui, with Recharts for the charts. PDF export runs in the browser.
 - **Private by default:** the server listens on `127.0.0.1` only, so nothing else on your network can reach your invoices, and it refuses requests that come from other websites.
 - **Settings:** `PORT` (default 5180), `TALLY_DB` (database file) and `TALLY_DIST` (built app folder), `TALLY_NO_OPEN` (set it to stop the browser opening on start).
 
