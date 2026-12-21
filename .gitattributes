@@ -1,0 +1,6 @@
+# The Rust server is the heart of this project; the React UI is kept out of GitHub's language statistics.
+src/** linguist-vendored
+public/** linguist-vendored
+scripts/** linguist-vendored
+index.html linguist-vendored
+vite.config.js linguist-vendored
