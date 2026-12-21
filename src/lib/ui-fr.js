@@ -61,7 +61,6 @@ export const FR = {
   "Invoice defaults": "Valeurs par défaut des factures",
   "Invoice language": "Langue de la facture",
   "Invoice not found": "Facture introuvable",
-  "Back to dashboard": "Retour au tableau de bord",
   "Invoice numbers": "Numéros de facture",
   "Invoice saved": "Facture enregistrée",
   "Invoices": "Factures",
@@ -158,5 +157,13 @@ export const FR = {
   "Database on this computer (SQLite)": "Base de données sur cet ordinateur (SQLite)",
   "Change…": "Modifier…",
   "Download a backup first. Your data is not moved automatically: after switching, restore the backup here.": "Téléchargez d'abord une sauvegarde. Vos données ne sont pas déplacées automatiquement : après le changement, restaurez la sauvegarde ici.",
-  "Choose where to keep my data again": "Choisir à nouveau où conserver mes données"
+  "Choose where to keep my data again": "Choisir à nouveau où conserver mes données",
+  "Invoiced per month": "Facturé par mois",
+  "By status": "Par statut",
+  "Top clients": "Meilleurs clients",
+  "Unpaid": "Impayé",
+  "Nothing to show yet": "Rien à afficher pour l'instant",
+  "Back to invoices": "Retour aux factures",
+  "{n} invoice": "{n} facture",
+  "{n} invoices": "{n} factures"
 };

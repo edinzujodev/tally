@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { nextInvoiceNumber, useStore } from '../lib/store.jsx';
+import { Link } from 'react-router-dom';
+import { useStore } from '../lib/store.jsx';
 import { useTr } from '../lib/ui.js';
 import { Icon } from '../components/Icon.jsx';
-import ConfirmModal from '../components/ConfirmModal.jsx';
-import { addMonthsISO, dueDateFor, effectiveStatus, formatDate, money, totals } from '../lib/invoice.js';
-import { createNextInvoice } from '../lib/repeat.js';
+import { currenciesByUse, monthlySeries, statusTotals, topClients } from '../lib/charts.js';
+import { effectiveStatus, money, totals } from '../lib/invoice.js';
 
-const cap = (word) => word[0].toUpperCase() + word.slice(1);
+const COLORS = { paid: '#16a34a', unpaid: '#3b82f6', sent: '#3b82f6', overdue: '#dc2626', draft: '#c4ccc9' };
 
 function sumByCurrency(list, pick) {
   const m = {};
@@ -20,44 +19,105 @@ function Amounts({ entries }) {
   return entries.map(([cur, v]) => <div key={cur} className="stat-value">{money(v, cur)}</div>);
 }
 
-export default function Dashboard() {
-  const { state, dispatch } = useStore();
-  const tr = useTr();
-  const navigate = useNavigate();
-  const [filter, setFilter] = useState('all');
-  const [q, setQ] = useState('');
-  const [deleting, setDeleting] = useState(null);
+// A compact amount for chart labels: 1.2k, 3.4M.
+const short = (v) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${+(v / 1e3).toFixed(1)}k` : String(Math.round(v)));
 
-  const rows = useMemo(
-    () =>
-      state.invoices
-        .map((inv) => ({ inv, status: effectiveStatus(inv), T: totals(inv) }))
-        .sort((a, b) => (b.inv.date || '').localeCompare(a.inv.date || '') || b.inv.createdAt - a.inv.createdAt),
-    [state.invoices]
+function Legend({ items }) {
+  return (
+    <div className="legend">
+      {items.map(([color, label]) => <span key={label}><i style={{ background: color }} />{label}</span>)}
+    </div>
   );
+}
 
+function MonthlyChart({ series, lang, tr }) {
+  const max = Math.max(...series.map((s) => s.paid + s.unpaid), 1);
+  const W = 360, H = 170, base = 140, barW = 34, gap = (W - series.length * barW) / (series.length + 1);
+  return (
+    <>
+      <svg viewBox={`0 0 ${W} ${H}`} className="chart-svg" role="img" aria-label={tr('Invoiced per month')}>
+        <line x1="0" x2={W} y1={base} y2={base} stroke="#e3e8e6" />
+        {series.map((s, i) => {
+          const x = gap + i * (barW + gap);
+          const hp = (s.paid / max) * 110, hu = (s.unpaid / max) * 110;
+          const label = new Date(s.year, s.month, 1).toLocaleDateString(lang, { month: 'short' });
+          return (
+            <g key={s.key}>
+              <rect x={x} y={base - hp} width={barW} height={hp} fill={COLORS.paid} rx="2" />
+              <rect x={x} y={base - hp - hu} width={barW} height={hu} fill={COLORS.unpaid} rx="2" />
+              {s.paid + s.unpaid > 0 && <text x={x + barW / 2} y={base - hp - hu - 5} textAnchor="middle" className="chart-num">{short(s.paid + s.unpaid)}</text>}
+              <text x={x + barW / 2} y={base + 16} textAnchor="middle" className="chart-label">{label}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <Legend items={[[COLORS.paid, tr('Paid')], [COLORS.unpaid, tr('Unpaid')]]} />
+    </>
+  );
+}
+
+function StatusChart({ totalsByStatus, currency, tr }) {
+  const parts = ['paid', 'sent', 'overdue', 'draft'].map((k) => ({ key: k, value: totalsByStatus[k] }));
+  const sum = parts.reduce((a, p) => a + p.value, 0);
+  const R = 52, C = 2 * Math.PI * R;
+  let offset = 0;
+  return (
+    <div className="donut-wrap">
+      <svg viewBox="0 0 140 140" className="donut" role="img" aria-label={tr('By status')}>
+        <g transform="rotate(-90 70 70)">
+          {parts.filter((p) => p.value > 0).map((p) => {
+            const len = (p.value / sum) * C;
+            const el = <circle key={p.key} cx="70" cy="70" r={R} fill="none" stroke={COLORS[p.key]} strokeWidth="22" strokeDasharray={`${len} ${C - len}`} strokeDashoffset={-offset} />;
+            offset += len;
+            return el;
+          })}
+        </g>
+        <text x="70" y="75" textAnchor="middle" className="donut-total">{short(sum)}</text>
+      </svg>
+      <ul className="legend-list">
+        {parts.map((p) => (
+          <li key={p.key}><i style={{ background: COLORS[p.key] }} /><span>{tr(p.key[0].toUpperCase() + p.key.slice(1))}</span><b>{money(p.value, currency)}</b></li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TopClients({ clients, currency }) {
+  const max = Math.max(...clients.map((c) => c.total), 1);
+  return (
+    <ul className="hbars">
+      {clients.map((c) => (
+        <li key={c.name}>
+          <div className="hbar-head"><span>{c.name}</span><b>{money(c.total, currency)}</b></div>
+          <div className="hbar"><div style={{ width: `${(c.total / max) * 100}%` }} /></div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function Dashboard() {
+  const { state } = useStore();
+  const tr = useTr();
+  const lang = state.profile.uiLanguage;
+  const invoices = state.invoices;
+
+  const currencies = useMemo(() => currenciesByUse(invoices), [invoices]);
+  const [picked, setPicked] = useState(null);
+  const currency = currencies.includes(picked) ? picked : currencies[0];
+
+  const rows = invoices.map((inv) => ({ inv, status: effectiveStatus(inv) }));
   const outstanding = sumByCurrency(rows.filter((r) => r.status === 'sent' || r.status === 'overdue').map((r) => r.inv), (i) => totals(i).balance);
   const overdue = sumByCurrency(rows.filter((r) => r.status === 'overdue').map((r) => r.inv), (i) => totals(i).balance);
   const paid = sumByCurrency(rows.filter((r) => r.status === 'paid').map((r) => r.inv), (i) => totals(i).total);
   const drafts = rows.filter((r) => r.status === 'draft').length;
   const activeClients = state.clients.filter((c) => !c.archived).length;
 
-  const visible = rows.filter(
-    (r) =>
-      (filter === 'all' || r.status === filter) &&
-      `${r.inv.number} ${r.inv.client?.name || ''}`.toLowerCase().includes(q.toLowerCase())
-  );
-
-  const counts = rows.reduce((m, r) => ((m[r.status] = (m[r.status] || 0) + 1), m), {});
-
-  // Builds next month's draft from a monthly invoice and opens it.
-  const repeatInvoice = (inv) => {
-    const number = nextInvoiceNumber(state, addMonthsISO(inv.date, 1));
-    const { next, source } = createNextInvoice(inv, number);
-    dispatch({ type: 'invoice/save', invoice: source });
-    dispatch({ type: 'invoice/save', invoice: next });
-    navigate(`/invoices/${next.id}`, { state: { toast: tr('Next month\'s invoice created as a draft') } });
-  };
+  const series = useMemo(() => (currency ? monthlySeries(invoices, currency) : []), [invoices, currency]);
+  const byStatus = useMemo(() => (currency ? statusTotals(invoices, currency) : null), [invoices, currency]);
+  const top = useMemo(() => (currency ? topClients(invoices, currency) : []), [invoices, currency]);
+  const hasMonthly = series.some((s) => s.paid + s.unpaid > 0);
 
   return (
     <div className="page">
@@ -66,7 +126,13 @@ export default function Dashboard() {
           <h1>{tr('Dashboard')}</h1>
           <p className="muted">{state.profile.name ? tr('Welcome back, {name}.', { name: state.profile.name }) : tr('Welcome back.')}</p>
         </div>
-        <Link to="/invoices/new" className="btn primary"><Icon name="plus" /> {tr('New invoice')}</Link>
+        {currencies.length > 1 && (
+          <div className="seg" role="group" aria-label={tr('Currency')}>
+            {currencies.map((c) => (
+              <button key={c} className={c === currency ? 'active' : ''} onClick={() => setPicked(c)}>{c}</button>
+            ))}
+          </div>
+        )}
       </header>
 
       <div className="stats">
@@ -79,77 +145,27 @@ export default function Dashboard() {
         </div>
       </div>
 
-      <div className="card">
-        <div className="toolbar">
-          <div className="seg">
-            {['all', 'draft', 'sent', 'overdue', 'paid'].map((f) => (
-              <button key={f} className={filter === f ? 'active' : ''} onClick={() => setFilter(f)}>
-                {tr(cap(f))} {f === 'all' ? rows.length : counts[f] || 0}
-              </button>
-            ))}
-          </div>
-          <span className="grow" />
-          <input className="search" placeholder={tr('Search invoices…')} value={q} onChange={(e) => setQ(e.target.value)} />
+      {invoices.length === 0 ? (
+        <div className="card empty">
+          <h3>{tr('No invoices yet')}</h3>
+          <p className="muted">{tr('Create your first invoice. It takes about a minute.')}</p>
+          <Link to="/invoices/new" className="btn primary"><Icon name="plus" /> {tr('Create invoice')}</Link>
         </div>
-
-        {rows.length === 0 ? (
-          <div className="empty">
-            <h3>{tr('No invoices yet')}</h3>
-            <p className="muted">{tr('Create your first invoice. It takes about a minute.')}</p>
-            <Link to="/invoices/new" className="btn primary"><Icon name="plus" /> {tr('Create invoice')}</Link>
-          </div>
-        ) : (
-          <table className="table clickable">
-            <thead>
-              <tr>
-                <th>{tr('Number')}</th><th>{tr('Client')}</th><th>{tr('Date')}</th><th>{tr('Due')}</th><th>{tr('Status')}</th>
-                <th className="num">{tr('Total')}</th><th className="num">{tr('Balance')}</th><th />
-              </tr>
-            </thead>
-            <tbody>
-              {visible.map(({ inv, status, T }) => (
-                <tr key={inv.id} onClick={() => navigate(`/invoices/${inv.id}`)}>
-                  <td className="strong">
-                    {inv.number}
-                    {inv.repeat === 'monthly' && <span className="repeat-mark" title={tr('Repeats monthly')}><Icon name="repeat" size={13} /></span>}
-                  </td>
-                  <td>{inv.client?.name || <span className="muted">{tr('No client')}</span>}</td>
-                  <td>{formatDate(inv.date)}</td>
-                  <td>{formatDate(dueDateFor(inv))}</td>
-                  <td><span className={`pill status-${status}`}>{tr(cap(status))}</span></td>
-                  <td className="num">{money(T.total, inv.currency)}</td>
-                  <td className="num">{money(T.balance, inv.currency)}</td>
-                  <td className="row-actions" onClick={(e) => e.stopPropagation()}>
-                    {inv.repeat === 'monthly' && !inv.nextCreated && inv.status !== 'draft' && (
-                      <button className="btn small ghost" onClick={() => repeatInvoice(inv)}>
-                        <Icon name="repeat" size={14} /> {tr('Create next month')}
-                      </button>
-                    )}
-                    {inv.status !== 'paid' && (
-                      <button className="btn small ghost" onClick={() =>
-                        inv.status === 'draft'
-                          ? dispatch({ type: 'invoice/status', id: inv.id, status: 'sent' })
-                          : dispatch({ type: 'invoice/save', invoice: { ...inv, status: 'paid', amountPaid: T.total } })
-                      }>
-                        {inv.status === 'draft' ? tr('Mark sent') : tr('Mark paid')}
-                      </button>
-                    )}
-                    <button className="btn-icon danger" title={tr('Delete')} onClick={() => setDeleting(inv)}>
-                      <Icon name="trash" size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-              {visible.length === 0 && <tr><td colSpan={8} className="muted center">{tr('No invoices match.')}</td></tr>}
-            </tbody>
-          </table>
-        )}
-      </div>
-
-      {deleting && (
-        <ConfirmModal title={tr('Delete {number}?', { number: deleting.number })} message={tr('This cannot be undone.')}
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => { dispatch({ type: 'invoice/delete', id: deleting.id }); setDeleting(null); }} />
+      ) : (
+        <div className="charts">
+          <section className="card chart-card chart-wide">
+            <h3>{tr('Invoiced per month')} <span className="muted">· {currency}</span></h3>
+            {hasMonthly ? <MonthlyChart series={series} lang={lang} tr={tr} /> : <p className="muted">{tr('Nothing to show yet')}</p>}
+          </section>
+          <section className="card chart-card">
+            <h3>{tr('By status')} <span className="muted">· {currency}</span></h3>
+            <StatusChart totalsByStatus={byStatus} currency={currency} tr={tr} />
+          </section>
+          <section className="card chart-card">
+            <h3>{tr('Top clients')} <span className="muted">· {currency}</span></h3>
+            {top.length ? <TopClients clients={top} currency={currency} /> : <p className="muted">{tr('Nothing to show yet')}</p>}
+          </section>
+        </div>
       )}
     </div>
   );

@@ -152,7 +152,7 @@ export default function InvoiceEditor() {
 
   if (id && !existing) {
     return (
-      <div className="page"><div className="empty card"><h3>{tr('Invoice not found')}</h3><Link className="btn primary" to="/">{tr('Back to dashboard')}</Link></div></div>
+      <div className="page"><div className="empty card"><h3>{tr('Invoice not found')}</h3><Link className="btn primary" to="/invoices">{tr('Back to invoices')}</Link></div></div>
     );
   }
 
@@ -234,7 +234,7 @@ export default function InvoiceEditor() {
 
   const remove = () => {
     dispatch({ type: 'invoice/delete', id: inv.id });
-    navigate('/');
+    navigate('/invoices');
   };
 
   const duplicate = () => {
@@ -253,7 +253,7 @@ export default function InvoiceEditor() {
     <div className="page editor-page">
       <div className="editor-bar">
         <div className="editor-bar-left">
-          <Link to="/" className="btn ghost small">← {tr('Dashboard')}</Link>
+          <Link to="/invoices" className="btn ghost small">← {tr('Invoices')}</Link>
           <div className="editor-title">
             <span className="editor-number">{inv.number}</span>
             <span className={`pill status-${status}`}>{status}</span>

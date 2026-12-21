@@ -19,7 +19,7 @@ All screenshots use made-up demo data.
 - Payment details (bank account, IBAN) printed on every invoice
 - Invoice numbers you control: prefix, digits and an optional year
 - Monthly repeat: create next month's invoice as a draft with one click
-- Dashboard of outstanding, overdue and paid invoices
+- Dashboard with three charts (invoiced per month, by status, top clients) and an Invoices page to add and manage invoices
 - Safe data: automatic daily backup, JSON backup and restore, CSV export
 
 ![Configuration](docs/screenshots/configuration.png)

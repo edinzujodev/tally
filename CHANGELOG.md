@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An Invoices page (with the Add invoice button); the Dashboard now shows three charts instead of the invoice list
 - German, French and Spanish, for invoices and for the app itself
 - First-run setup: choose a database on this computer or this browser
 - Deleting asks in a popup instead of the browser dialog

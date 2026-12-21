@@ -1,5 +1,6 @@
 import { NavLink, Route, Routes, Navigate, useParams } from 'react-router-dom';
 import Dashboard from './pages/Dashboard.jsx';
+import Invoices from './pages/Invoices.jsx';
 import InvoiceEditor from './pages/InvoiceEditor.jsx';
 import Clients from './pages/Clients.jsx';
 import Configuration from './pages/Configuration.jsx';
@@ -9,7 +10,7 @@ import { Icon } from './components/Icon.jsx';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: 'grid', end: true },
-  { to: '/invoices/new', label: 'Add invoice', icon: 'file' },
+  { to: '/invoices', label: 'Invoices', icon: 'file' },
   { to: '/clients', label: 'Clients', icon: 'users' },
   { to: '/configuration', label: 'Configuration', icon: 'edit' },
 ];
@@ -43,6 +44,7 @@ export default function App() {
       <main className="content">
         <Routes>
           <Route path="/" element={<Dashboard />} />
+          <Route path="/invoices" element={<Invoices />} />
           <Route path="/invoices/new" element={<InvoiceEditor key="new" />} />
           <Route path="/invoices/:id" element={<EditInvoiceRoute />} />
           <Route path="/clients" element={<Clients />} />

@@ -61,7 +61,6 @@ export const DE = {
   "Invoice defaults": "Rechnungsvorgaben",
   "Invoice language": "Rechnungssprache",
   "Invoice not found": "Rechnung nicht gefunden",
-  "Back to dashboard": "Zurück zur Übersicht",
   "Invoice numbers": "Rechnungsnummern",
   "Invoice saved": "Rechnung gespeichert",
   "Invoices": "Rechnungen",
@@ -158,5 +157,13 @@ export const DE = {
   "Database on this computer (SQLite)": "Datenbank auf diesem Computer (SQLite)",
   "Change…": "Ändern…",
   "Download a backup first. Your data is not moved automatically: after switching, restore the backup here.": "Laden Sie zuerst eine Sicherung herunter. Ihre Daten werden nicht automatisch übertragen: Stellen Sie die Sicherung nach dem Wechsel hier wieder her.",
-  "Choose where to keep my data again": "Erneut wählen, wo meine Daten gespeichert werden"
+  "Choose where to keep my data again": "Erneut wählen, wo meine Daten gespeichert werden",
+  "Invoiced per month": "Fakturiert pro Monat",
+  "By status": "Nach Status",
+  "Top clients": "Top-Kunden",
+  "Unpaid": "Unbezahlt",
+  "Nothing to show yet": "Noch keine Daten",
+  "Back to invoices": "Zurück zu den Rechnungen",
+  "{n} invoice": "{n} Rechnung",
+  "{n} invoices": "{n} Rechnungen"
 };

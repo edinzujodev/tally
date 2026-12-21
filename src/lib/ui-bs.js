@@ -61,7 +61,6 @@ export const BS = {
   "Invoice defaults": "Zadane vrijednosti fakture",
   "Invoice language": "Jezik fakture",
   "Invoice not found": "Faktura nije pronađena",
-  "Back to dashboard": "Nazad na pregled",
   "Invoice numbers": "Brojevi faktura",
   "Invoice saved": "Faktura je sačuvana",
   "Invoices": "Fakture",
@@ -158,5 +157,13 @@ export const BS = {
   "Database on this computer (SQLite)": "Baza na ovom računaru (SQLite)",
   "Change…": "Promijeni…",
   "Download a backup first. Your data is not moved automatically: after switching, restore the backup here.": "Prvo preuzmite sigurnosnu kopiju. Podaci se ne prenose automatski: nakon promjene vratite kopiju ovdje.",
-  "Choose where to keep my data again": "Ponovo odaberi gdje čuvati podatke"
+  "Choose where to keep my data again": "Ponovo odaberi gdje čuvati podatke",
+  "Invoiced per month": "Fakturisano po mjesecima",
+  "By status": "Po statusu",
+  "Top clients": "Najvažniji klijenti",
+  "Unpaid": "Neplaćeno",
+  "Nothing to show yet": "Još nema podataka",
+  "Back to invoices": "Nazad na fakture",
+  "{n} invoice": "{n} faktura",
+  "{n} invoices": "{n} faktura"
 };
