@@ -41,7 +41,7 @@ export const BS = {
   "Delete {number}?": "Obrisati {number}?",
   "Delete": "Obriši",
   "This cannot be undone.": "Ovo se ne može poništiti.",
-  "Demo: your data stays in this browser only.": "Demo: vaši podaci ostaju samo u ovom pregledniku.",
+  "Your data stays in this browser only.": "Vaši podaci ostaju samo u ovom pregledniku.",
   "Digits": "Broj cifara",
   "Download backup (JSON)": "Preuzmi sigurnosnu kopiju (JSON)",
   "Drafts": "Nacrti",
@@ -145,5 +145,18 @@ export const BS = {
   "The backup has an entry without an id.": "Kopija sadrži stavku bez oznake (id).",
   "The backup has the same id twice.": "Kopija sadrži istu oznaku (id) dva puta.",
   "Defaults": "Zadano",
-  "Location": "Lokacija"
+  "Location": "Lokacija",
+  "Welcome to Tally": "Dobro došli u Tally",
+  "Where should Tally keep your data?": "Gdje da Tally čuva vaše podatke?",
+  "Database on this computer": "Baza na ovom računaru",
+  "Saved in a SQLite file (data/tally.db) with automatic daily backups. Needs the Tally program running. Best for everyday use.": "Čuva se u SQLite datoteci (data/tally.db) uz automatsku dnevnu sigurnosnu kopiju. Potreban je pokrenut Tally program. Najbolje za svakodnevnu upotrebu.",
+  "This browser only": "Samo ovaj preglednik",
+  "Saved inside this browser. Nothing to install, but clearing browser data deletes it. Download backups from Configuration.": "Čuva se u ovom pregledniku. Ništa se ne instalira, ali brisanje podataka preglednika briše i fakture. Sigurnosne kopije preuzmite u Postavkama.",
+  "The Tally server is not running. Start it (npm start, or the tally-server program) and try again.": "Tally server nije pokrenut. Pokrenite ga (npm start ili program tally-server) i pokušajte ponovo.",
+  "You can change this later in Configuration.": "Ovo možete promijeniti kasnije u Postavkama.",
+  "Where your data is kept": "Gdje se čuvaju vaši podaci",
+  "Database on this computer (SQLite)": "Baza na ovom računaru (SQLite)",
+  "Change…": "Promijeni…",
+  "Download a backup first. Your data is not moved automatically: after switching, restore the backup here.": "Prvo preuzmite sigurnosnu kopiju. Podaci se ne prenose automatski: nakon promjene vratite kopiju ovdje.",
+  "Choose where to keep my data again": "Ponovo odaberi gdje čuvati podatke"
 };

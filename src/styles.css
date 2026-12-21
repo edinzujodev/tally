@@ -329,3 +329,10 @@ tr.archived td, .archived .client-name { opacity: 0.55; }
 .table th:nth-child(2), .table td:nth-child(2) { min-width: 0; }
 .table th, .table td { padding-left: 10px; padding-right: 10px; }
 .table th, .table td { padding-left: 8px; padding-right: 8px; } .table td:nth-child(2) { white-space: nowrap; }
+.setup { max-width: 640px; margin: 10vh auto; padding: 0 20px; }
+.setup h1 { margin-bottom: 4px; }
+.setup-options { display: grid; gap: 12px; margin: 20px 0 12px; }
+.setup-option { text-align: left; display: grid; gap: 6px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 12px; background: #fff; cursor: pointer; font: inherit; }
+.setup-option:hover:not(:disabled) { border-color: var(--brand, #0f766e); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
+.setup-option span { color: var(--muted); font-size: 13.5px; }
+.setup-error { color: #b42318; }

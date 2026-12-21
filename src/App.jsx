@@ -3,7 +3,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import InvoiceEditor from './pages/InvoiceEditor.jsx';
 import Clients from './pages/Clients.jsx';
 import Configuration from './pages/Configuration.jsx';
-import { STORAGE_MODE, useStore } from './lib/store.jsx';
+import { useStore } from './lib/store.jsx';
 import { useTr } from './lib/ui.js';
 import { Icon } from './components/Icon.jsx';
 
@@ -15,7 +15,7 @@ const NAV = [
 ];
 
 export default function App() {
-  const { state } = useStore();
+  const { state, mode } = useStore();
   const tr = useTr();
   return (
     <div className="shell">
@@ -37,7 +37,7 @@ export default function App() {
         <div className="sidebar-foot">
           <div className="biz-name">{state.profile.name || tr('Your business')}</div>
           <div className="muted small">{[state.profile.city, state.profile.country].filter(Boolean).join(', ')}</div>
-          {STORAGE_MODE === 'browser' && <div className="demo-note">{tr('Demo: your data stays in this browser only.')}</div>}
+          {mode === 'browser' && <div className="demo-note">{tr('Your data stays in this browser only.')}</div>}
         </div>
       </aside>
       <main className="content">

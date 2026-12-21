@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { STORAGE_MODE, uid, useStore } from '../lib/store.jsx';
+import { resetStorageChoice, uid, useStore } from '../lib/store.jsx';
 import { useTr } from '../lib/ui.js';
 import { currencyOptions, LANGUAGES, todayISO } from '../lib/invoice.js';
 import { downloadFile, exportJson, invoicesCsv, parseBackup } from '../lib/data.js';
@@ -8,7 +8,7 @@ import { hydrate } from '../lib/state.js';
 import { Icon } from '../components/Icon.jsx';
 
 export default function Configuration() {
-  const { state, dispatch } = useStore();
+  const { state, dispatch, mode } = useStore();
   const tr = useTr();
   const [p, setP] = useState(() => structuredClone(state.profile));
   const [saved, setSaved] = useState(false);
@@ -166,8 +166,9 @@ export default function Configuration() {
 
       <div className="card config-card data-card">
         <h3>{tr('Your data')}</h3>
+        <p><b>{tr('Where your data is kept')}:</b> {mode === 'server' ? tr('Database on this computer (SQLite)') : tr('This browser only')}</p>
         <p className="muted small">
-          {STORAGE_MODE === 'server'
+          {mode === 'server'
             ? tr('Your data is saved in the database on this computer. A copy is also kept automatically once a day in data/backups (the last 14 days).')
             : tr('Your data is saved in this browser only. Download a backup now and then.')}
         </p>
@@ -175,6 +176,7 @@ export default function Configuration() {
           <button className="btn" onClick={exportBackup}><Icon name="download" /> {tr('Download backup (JSON)')}</button>
           <input ref={importRef} type="file" accept="application/json,.json" hidden onChange={importBackup} />
           <button className="btn" onClick={() => importRef.current.click()}><Icon name="upload" /> {tr('Restore from backup…')}</button>
+          {import.meta.env.VITE_STORAGE !== 'browser' && <button className="btn" onClick={() => { if (confirm(tr('Download a backup first. Your data is not moved automatically: after switching, restore the backup here.'))) resetStorageChoice(); }}>{tr('Change…')}</button>}
           <button className="btn" onClick={exportCsv} disabled={state.invoices.length === 0}><Icon name="download" /> {tr('Export invoices (CSV)')}</button>
         </div>
       </div>
