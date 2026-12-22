@@ -281,4 +281,6 @@ export const BS: Record<string, string> = {
   "Back": "Nazad",
   "Next": "Dalje",
   "Finish setup": "Završi postavljanje",
+  "Use my logo's colour": "Koristi boju mog logotipa",
+  "Could not find a colour in the logo.": "U logotipu nije pronađena boja.",
 };

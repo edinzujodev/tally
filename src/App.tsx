@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { ChartNoAxesCombined, FileText, LayoutDashboard, Plus, Receipt, Settings, Users, type LucideIcon } from 'lucide-react';
 import Dashboard from '@/pages/Dashboard';
@@ -12,6 +13,8 @@ import NotificationsBell from '@/components/NotificationsBell';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
 import { Toaster } from '@/components/ui/sonner';
+import { logoColor } from '@/lib/logo-color';
+import { DEFAULT_COLOR } from '@/lib/state';
 import { useStore } from '@/lib/store';
 import { useTr } from '@/lib/ui';
 import { cn } from '@/lib/utils';
@@ -26,9 +29,18 @@ const NAV: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
 ];
 
 export default function App() {
-  const { state, mode } = useStore();
+  const { state, dispatch, mode } = useStore();
   const tr = useTr();
   const p = state.profile;
+  // Once per logo: while the theme colour is still the original default, take the colour from the logo.
+  useEffect(() => {
+    if (!p.logo || p.invoiceColor !== DEFAULT_COLOR) return;
+    const key = `tally:logo-color:${p.logo.length}`;
+    if (localStorage.getItem(key)) return;
+    localStorage.setItem(key, '1');
+    logoColor(p.logo).then((color) => { if (color) dispatch({ type: 'profile/update', patch: { invoiceColor: color } }); });
+  }, [p.logo, p.invoiceColor]);
+
   if (!p.onboarded) return <Onboarding />;
   const initials = (p.name || 'T').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 

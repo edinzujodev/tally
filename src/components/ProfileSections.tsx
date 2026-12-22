@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { toast } from 'sonner';
-import { Plus, Trash2, Upload } from 'lucide-react';
+import { Palette, Plus, Trash2, Upload } from 'lucide-react';
 import Field from '@/components/Field';
 import InvoiceStyleFields from '@/components/InvoiceStyleFields';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { uid } from '@/lib/id';
 import { useTr } from '@/lib/ui';
+import { logoColor } from '@/lib/logo-color';
 import { currencyOptions, LANGUAGES } from '@/lib/invoice';
 import { formatNumber } from '@/lib/numbering';
 import type { LangCode, Profile } from '@/lib/types';
@@ -53,7 +54,12 @@ export function BusinessFields({ p, change }: SectionProps) {
     if (!file) return;
     if (file.size > 1.5 * 1024 * 1024) { toast.error(tr('Please choose an image under 1.5 MB.')); return; }
     const reader = new FileReader();
-    reader.onload = () => change({ logo: String(reader.result) });
+    reader.onload = async () => {
+      const logo = String(reader.result);
+      // The invoice theme follows the logo's colour; it can be changed afterwards in Appearance.
+      const color = await logoColor(logo);
+      change({ logo, ...(color && { invoiceColor: color }) });
+    };
     reader.readAsDataURL(file);
   };
 
@@ -120,13 +126,27 @@ export function InvoiceDefaultFields({ p, change }: SectionProps) {
 }
 
 export function StyleFields({ p, change }: SectionProps) {
+  const tr = useTr();
+  const fromLogo = async () => {
+    const color = await logoColor(p.logo);
+    if (color) change({ invoiceColor: color });
+    else toast.error(tr('Could not find a colour in the logo.'));
+  };
   return (
-    <InvoiceStyleFields
+    <div className="grid gap-4">
+      {p.logo && (
+        <div className="flex items-center gap-3">
+          <img src={p.logo} alt="" className="h-8 max-w-24 object-contain" />
+          <Button type="button" variant="outline" size="sm" onClick={fromLogo}><Palette /> {tr("Use my logo's colour")}</Button>
+        </div>
+      )}
+      <InvoiceStyleFields
       color={p.invoiceColor}
       style={p.invoiceStyle}
       signature={p.signature}
       onChange={(patch) => change({ ...(patch.color !== undefined && { invoiceColor: patch.color }), ...(patch.style !== undefined && { invoiceStyle: patch.style }), ...(patch.signature !== undefined && { signature: patch.signature }) })}
-    />
+      />
+    </div>
   );
 }
 

@@ -281,4 +281,6 @@ export const ES: Record<string, string> = {
   "Back": "Atrás",
   "Next": "Siguiente",
   "Finish setup": "Finalizar configuración",
+  "Use my logo's colour": "Usar el color de mi logotipo",
+  "Could not find a colour in the logo.": "No se encontró ningún color en el logotipo.",
 };
