@@ -3,15 +3,11 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner';
 import { DayPicker, type DateRange } from 'react-day-picker';
 import 'react-day-picker/style.css';
-import { bs } from 'date-fns/locale/bs';
-import { enGB } from 'date-fns/locale/en-GB';
-import { de } from 'date-fns/locale/de';
-import { fr } from 'date-fns/locale/fr';
-import { es } from 'date-fns/locale/es';
 import { ArrowLeft, CalendarRange, Check, Copy, Download, FileX, ImagePlus, MoreHorizontal, Plus, Save, Trash2, UserPlus, X } from 'lucide-react';
 import ClientDialog from '@/components/ClientForm';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import Field from '@/components/Field';
+import InvoiceStyleFields from '@/components/InvoiceStyleFields';
 import InvoiceDocument from '@/components/InvoiceDocument';
 import StatusBadge, { cap } from '@/components/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -30,10 +26,9 @@ import {
 } from '@/lib/invoice';
 import { normLang, type Labels } from '@/lib/i18n';
 import { exportElementToPdf } from '@/lib/pdf';
-import type { AppData, Client, Invoice, Item, LangCode, Profile, Status } from '@/lib/types';
+import { DAY_LOCALES, enGB, fromISO, toISO } from '@/lib/day-locales';
+import type { AppData, Client, Invoice, Item, Profile, Status } from '@/lib/types';
 import { cn } from '@/lib/utils';
-
-const DAY_LOCALES = { 'bs-BA': bs, 'de-DE': de, 'fr-FR': fr, 'es-ES': es } as Partial<Record<LangCode, typeof enGB>>;
 
 const snapshotProfile = (p: Profile) => ({
   name: p.name, address: p.address, city: p.city, zip: p.zip, country: p.country, vatId: p.vatId,
@@ -45,9 +40,6 @@ function withRate(items: Item[], client?: Client | null): Item[] {
   if (!rate) return items;
   return items.map((it) => (it.unit === 'hrs' ? { ...it, rate } : it));
 }
-
-const toISO = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const fromISO = (iso: string) => (iso ? new Date(iso + 'T00:00:00') : undefined);
 
 // A textarea that grows to fit its text, so long descriptions are never cut off.
 function AutoGrow({ className, ...props }: ComponentProps<typeof Textarea>) {
@@ -120,6 +112,9 @@ function blankInvoice(state: AppData): Invoice {
     note: (p.defaultNotes || {})[p.defaultLanguage || 'en-US'] || '',
     footer: p.defaultFooter || '',
     logo: p.logo || '',
+    color: p.invoiceColor,
+    style: p.invoiceStyle,
+    signature: p.signature || '',
     createdAt: Date.now(),
   };
 }
@@ -415,6 +410,18 @@ export default function InvoiceEditor() {
           </Card>
 
           <Card>
+            <CardHeader><CardTitle>{tr('Style')}</CardTitle></CardHeader>
+            <CardContent>
+              <InvoiceStyleFields
+                color={inv.color || state.profile.invoiceColor}
+                style={inv.style || state.profile.invoiceStyle}
+                signature={inv.signature || ''}
+                onChange={(patch) => update(patch)}
+              />
+            </CardContent>
+          </Card>
+
+          <Card>
             <CardContent className="grid gap-2.5 text-sm">
               <div className="flex justify-between"><span className="text-muted-foreground">{t.subtotal}</span><span className="tabular-nums">{m(T.subtotal)}</span></div>
               {inv.taxes.map((tx) => (
@@ -448,7 +455,7 @@ export default function InvoiceEditor() {
 
       {/* Off-screen render for PDF export */}
       <div className="offscreen" aria-hidden="true">
-        <InvoiceDocument ref={docRef} invoice={inv} />
+        <InvoiceDocument ref={docRef} invoice={{ ...inv, color: inv.color || state.profile.invoiceColor, style: inv.style || state.profile.invoiceStyle }} />
       </div>
 
       <ClientDialog open={clientModal} title={tr('New client')} initial={null} onSave={createClient} onClose={() => setClientModal(false)} submitLabel={tr('Create & use client')} />

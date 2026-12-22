@@ -3,8 +3,8 @@ import { dueDateFor, effectiveStatus, totals } from './invoice';
 
 // ---------- Backup file (JSON) ----------
 export function exportJson(state: AppData, now = new Date()) {
-  const { profile, clients, invoices } = state;
-  return JSON.stringify({ app: 'tally', version: 1, exportedAt: now.toISOString(), data: { profile, clients, invoices } }, null, 2);
+  const { profile, clients, invoices, expenses } = state;
+  return JSON.stringify({ app: 'tally', version: 1, exportedAt: now.toISOString(), data: { profile, clients, invoices, expenses } }, null, 2);
 }
 
 // Reads a backup file. Returns { data } or { error }; nothing is changed until the caller applies it.
@@ -22,7 +22,8 @@ export function parseBackup(text: string): { data: AppData } | { error: string }
   if (!Array.isArray(data.clients) || !Array.isArray(data.invoices)) {
     return { error: 'This file does not look like a Tally backup.' };
   }
-  for (const list of [data.clients, data.invoices]) {
+  if (data.expenses !== undefined && !Array.isArray(data.expenses)) return { error: 'This file does not look like a Tally backup.' };
+  for (const list of [data.clients, data.invoices, data.expenses ?? []]) {
     const seen = new Set<string>();
     for (const item of list) {
       if (!item || (typeof item.id !== 'string' && typeof item.id !== 'number')) return { error: 'The backup has an entry without an id.' };
@@ -30,7 +31,7 @@ export function parseBackup(text: string): { data: AppData } | { error: string }
       seen.add(String(item.id));
     }
   }
-  return { data: { profile: data.profile, clients: data.clients, invoices: data.invoices } };
+  return { data: { profile: data.profile, clients: data.clients, invoices: data.invoices, expenses: data.expenses ?? [] } };
 }
 
 // ---------- Spreadsheet (CSV) ----------

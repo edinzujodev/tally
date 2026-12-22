@@ -1,5 +1,7 @@
-import { forwardRef } from 'react';
+import { forwardRef, type CSSProperties } from 'react';
 import { periodText, dueDateFor, formatDate, labels, lineAmount, money, termsLabel, totals, unitLabel } from '@/lib/invoice';
+import { tint } from '@/lib/color';
+import { DEFAULT_COLOR } from '@/lib/state';
 import type { Invoice } from '@/lib/types';
 
 // Static, print-ready rendering of an invoice. Used for PDF export.
@@ -11,8 +13,11 @@ const InvoiceDocument = forwardRef<HTMLDivElement, { invoice: Invoice }>(functio
   const c = invoice.client;
   const multiline = (parts: (string | undefined)[]) => parts.filter(Boolean).map((p, i) => <div key={i}>{p}</div>);
 
+  const color = /^#[0-9a-f]{6}$/i.test(invoice.color || '') ? (invoice.color as string) : DEFAULT_COLOR;
+  const vars = { '--doc-accent': color, '--doc-tint': tint(color, 0.12) } as CSSProperties;
+
   return (
-    <div className="doc" ref={ref}>
+    <div className={`doc doc-${invoice.style || 'classic'}`} style={vars} ref={ref}>
       <div className="doc-top">
         <div>
           <div className="doc-title">{t.invoice}</div>
@@ -95,7 +100,12 @@ const InvoiceDocument = forwardRef<HTMLDivElement, { invoice: Invoice }>(functio
             <div className="pre">{invoice.note}</div>
           </div>
         )}
-  
+        {invoice.signature && (
+          <div className="doc-signature">
+            <img src={invoice.signature} alt="" />
+            <div className="doc-label">{t.signature}{f.name ? ` · ${f.name}` : ''}</div>
+          </div>
+        )}
         {invoice.footer && <div className="doc-footer pre">{invoice.footer}</div>}
       </div>
     </div>

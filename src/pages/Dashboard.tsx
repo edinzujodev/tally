@@ -13,7 +13,7 @@ import { effectiveStatus, money, totals } from '@/lib/invoice';
 import type { Invoice } from '@/lib/types';
 import { cap } from '@/components/StatusBadge';
 
-const COLORS = { paid: '#16a34a', unpaid: '#3b82f6', sent: '#3b82f6', overdue: '#dc2626', draft: '#c4ccc9' };
+const COLORS = { paid: '#5b4fe0', unpaid: '#f5a524', sent: '#f5a524', overdue: '#dc2626', draft: '#cfd2e3' };
 
 function sumByCurrency(list: Invoice[], pick: (i: Invoice) => number): [string, number][] {
   const m: Record<string, number> = {};

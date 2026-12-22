@@ -17,7 +17,7 @@ describe('migrateProfile', () => {
 describe('hydrate', () => {
   it('drops time tracking data and keeps clients and invoices', () => {
     const data = hydrate({ clients: [{ id: 'c' }], invoices: [{ id: 'i' }], timeEntries: [{ id: 't' }], runningTimer: {} });
-    expect(Object.keys(data).sort()).toEqual(['clients', 'invoices', 'profile']);
+    expect(Object.keys(data).sort()).toEqual(['clients', 'expenses', 'invoices', 'profile']);
     expect(data.clients).toHaveLength(1);
   });
   it('copes with empty data', () => {

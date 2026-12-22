@@ -113,6 +113,23 @@ async fn saves_and_reads_back_exactly_including_accents_and_order() {
 }
 
 #[tokio::test]
+async fn keeps_expenses_and_accepts_saves_without_them() {
+    let f = Fixture::new("expenses");
+    let body = r#"{"revision":0,"data":{"profile":{},"clients":[],"invoices":[],"expenses":[{"id":"e2","amount":5},{"id":"e1","amount":7}]}}"#;
+    assert_eq!(f.put(body).await.0, StatusCode::OK);
+    let (_, read) = f.get("/api/state").await;
+    let read: serde_json::Value = serde_json::from_str(&read).unwrap();
+    assert_eq!(read["data"]["expenses"][0]["id"], "e2");
+    assert_eq!(read["data"]["expenses"][1]["amount"], 7);
+
+    // Saves from before expenses existed still work.
+    assert_eq!(f.put(&save(1, "Old app", "[]")).await.0, StatusCode::OK);
+    let (_, read) = f.get("/api/state").await;
+    let read: serde_json::Value = serde_json::from_str(&read).unwrap();
+    assert_eq!(read["data"]["expenses"], serde_json::json!([]));
+}
+
+#[tokio::test]
 async fn refuses_a_save_made_from_an_out_of_date_page() {
     let f = Fixture::new("stale");
     assert_eq!(f.put(&save(0, "First", "[]")).await.0, StatusCode::OK);

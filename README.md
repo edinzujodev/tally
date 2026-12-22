@@ -27,6 +27,10 @@ All screenshots use made-up demo data.
 - Invoice numbers you control: prefix, digits and an optional year
 - Monthly repeat: create next month's invoice as a draft with one click
 - Dashboard with three charts (invoiced per month, by status, top clients) and an Invoices page to add and manage invoices
+- Invoices list with Unpaid / Pending / Paid / Archived tabs, date range, filters, sortable columns, paging and CSV export
+- Invoice style: three layouts, a theme colour, and a drawn or typed signature printed on the PDF
+- Expenses by category, and a Profit and loss report (net income, income vs expenses per month, top expenses)
+- A bell that lists overdue invoices and invoices due within a week
 - Safe data: automatic daily backup, JSON backup and restore, CSV export
 
 ## Screenshots
@@ -34,6 +38,10 @@ All screenshots use made-up demo data.
 <p>
   <img src="docs/screenshots/invoices.png" alt="Invoices list" width="49%">
   <img src="docs/screenshots/editor.png" alt="Invoice editor" width="49%">
+</p>
+<p>
+  <img src="docs/screenshots/reports.png" alt="Profit and loss report" width="49%">
+  <img src="docs/screenshots/expenses.png" alt="Expenses" width="49%">
 </p>
 <p>
   <img src="docs/screenshots/configuration.png" alt="Configuration" width="49%">

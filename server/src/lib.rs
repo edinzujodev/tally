@@ -24,7 +24,13 @@ use std::{
 use tower_http::services::{ServeDir, ServeFile};
 
 /// (key in the app's data, table that stores it)
-const LISTS: [(&str, &str); 2] = [("clients", "clients"), ("invoices", "invoices")];
+const LISTS: [(&str, &str); 3] = [
+    ("clients", "clients"),
+    ("invoices", "invoices"),
+    ("expenses", "expenses"),
+];
+/// Lists that older versions of the app never sent.
+const OPTIONAL_LISTS: [&str; 1] = ["expenses"];
 const SETTINGS: [&str; 1] = ["profile"];
 const MAX_BODY: usize = 100 * 1024 * 1024;
 const KEEP_BACKUPS: usize = 14;
@@ -205,6 +211,9 @@ fn validate(data: &Value) -> Result<(), &'static str> {
         return Err("Invalid data");
     }
     for (key, _) in LISTS {
+        if OPTIONAL_LISTS.contains(&key) && data.get(key).is_none_or(Value::is_null) {
+            continue;
+        }
         let items = data
             .get(key)
             .and_then(Value::as_array)

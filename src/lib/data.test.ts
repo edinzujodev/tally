@@ -14,7 +14,7 @@ describe('backup file', () => {
   it('round-trips through export and import', () => {
     const parsed = parseBackup(exportJson(state));
     expect(parsed.error).toBeUndefined();
-    expect(parsed.data).toEqual({ profile: state.profile, clients: state.clients, invoices: state.invoices });
+    expect(parsed.data).toEqual({ profile: state.profile, clients: state.clients, invoices: state.invoices, expenses: [] });
   });
 
   it('accepts the plain data shape too', () => {

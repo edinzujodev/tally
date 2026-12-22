@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- New look: white sidebar with a New invoice button, indigo accent, soft cards
+- Invoices list: Unpaid / Pending / Paid / Archived tabs, date range, filters, sortable columns, paging, CSV export, and archiving invoices
+- Invoice style: Classic, Modern or Minimal layout, theme colour and a drawn or typed signature (per invoice, with defaults in Configuration)
+- Expenses and a Profit and loss report
+- Notifications bell for overdue and soon-due invoices
+- The server now stores expenses (older saves without them still work)
 - Rebuilt the interface with shadcn/ui (Radix + Tailwind CSS), Recharts and Lucide icons: sidebar layout, cards, tables, dialogs and toasts
 - The whole UI is now TypeScript, with `npm run typecheck` in CI
 - An Invoices page (with the Add invoice button); the Dashboard now shows three charts instead of the invoice list

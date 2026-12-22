@@ -1,7 +1,7 @@
 import type { EffectiveStatus, Invoice } from './types';
 import { effectiveStatus, totals } from './invoice';
 
-const paidOf = (inv: Invoice) => {
+export const paidOf = (inv: Invoice) => {
   const total = totals(inv).total;
   return inv.status === 'paid' ? total : Math.min(Math.max(Number(inv.amountPaid) || 0, 0), total);
 };

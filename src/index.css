@@ -4,32 +4,33 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f6f8f7;
-  --foreground: #15201d;
+  --background: #f5f6fa;
+  --foreground: #1c1d33;
   --card: #ffffff;
-  --card-foreground: #15201d;
+  --card-foreground: #1c1d33;
   --popover: #ffffff;
-  --popover-foreground: #15201d;
-  --primary: #0f766e;
+  --popover-foreground: #1c1d33;
+  --primary: #5b4fe0;
   --primary-foreground: #ffffff;
-  --secondary: #eef2f1;
-  --secondary-foreground: #26332f;
-  --muted: #eef2f1;
-  --muted-foreground: #6b7774;
-  --accent: #e6f3f1;
-  --accent-foreground: #0b5f58;
-  --destructive: #c0392b;
+  --secondary: #f0f1f8;
+  --secondary-foreground: #2c2e4a;
+  --muted: #f0f1f8;
+  --muted-foreground: #6c7090;
+  --accent: #eeecfd;
+  --accent-foreground: #4538c4;
+  --destructive: #d23b3b;
   --success: #15803d;
   --warning: #b45309;
   --info: #1d4ed8;
-  --border: #e1e7e5;
-  --input: #d5dcda;
-  --ring: #0f766e;
-  --radius: 0.625rem;
-  --sidebar: #10201d;
-  --sidebar-foreground: #c3d0cc;
-  --sidebar-accent: #1b3430;
-  --sidebar-border: #223a35;
+  --border: #e7e8f1;
+  --input: #dcdeea;
+  --ring: #5b4fe0;
+  --radius: 0.75rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #53567a;
+  --sidebar-accent: #efedfe;
+  --sidebar-accent-foreground: #4538c4;
+  --sidebar-border: #ececf5;
 }
 
 @theme inline {
@@ -57,6 +58,7 @@
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);

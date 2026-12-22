@@ -3,6 +3,7 @@ import { toast } from 'sonner';
 import { Database, Download, Plus, Save, Trash2, Upload } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import Field from '@/components/Field';
+import InvoiceStyleFields from '@/components/InvoiceStyleFields';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -148,6 +149,10 @@ export default function Configuration() {
             </Field>
           ))}
           <Field className="sm:col-span-2" label={tr('Default footer')}><Textarea rows={2} value={p.defaultFooter} onChange={set('defaultFooter')} /></Field>
+        </Section>
+
+        <Section title={tr('Invoice style')} description={tr('Colour, layout and signature for new invoices. You can change them on each invoice too.')}>
+          <InvoiceStyleFields color={p.invoiceColor} style={p.invoiceStyle} signature={p.signature} onChange={(patch) => change({ ...(patch.color !== undefined && { invoiceColor: patch.color }), ...(patch.style !== undefined && { invoiceStyle: patch.style }), ...(patch.signature !== undefined && { signature: patch.signature }) })} />
         </Section>
 
         <Section title={tr('Invoice numbers')}>

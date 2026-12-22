@@ -1,6 +1,7 @@
 export type LangCode = 'en-US' | 'bs-BA' | 'de-DE' | 'fr-FR' | 'es-ES';
 export type Status = 'draft' | 'sent' | 'paid';
 export type EffectiveStatus = Status | 'overdue';
+export type InvoiceStyle = 'classic' | 'modern' | 'minimal';
 
 // Form fields hold text while someone is typing, so amounts can be either.
 export type Amount = number | string;
@@ -71,6 +72,10 @@ export interface Invoice {
   note: string;
   footer: string;
   logo: string;
+  archived?: boolean;
+  color?: string;
+  style?: InvoiceStyle;
+  signature?: string;
   createdAt: number;
   updatedAt?: number;
 }
@@ -98,12 +103,27 @@ export interface Profile extends Party {
   defaultNotes: Record<string, string>;
   numbering: Numbering;
   taxPresets: TaxPreset[];
+  invoiceColor: string;
+  invoiceStyle: InvoiceStyle;
+  signature: string;
+}
+
+export interface Expense {
+  id: string;
+  date: string;
+  description: string;
+  vendor: string;
+  category: string;
+  amount: Amount;
+  currency: string;
+  createdAt: number;
 }
 
 export interface AppData {
   profile: Profile;
   clients: Client[];
   invoices: Invoice[];
+  expenses: Expense[];
 }
 
 export type StorageMode = 'server' | 'browser';

@@ -1,7 +1,10 @@
-import type { AppData, Client, Invoice, Profile, Status } from './types';
+import type { AppData, Client, Expense, Invoice, InvoiceStyle, Profile, Status } from './types';
 import { DEFAULT_NUMBERING, nextNumber, normalizeNumbering } from './numbering';
 import { uid } from './id';
 import { normLang } from './i18n';
+
+export const DEFAULT_COLOR = '#5b4fe0';
+export const STYLES: InvoiceStyle[] = ['classic', 'modern', 'minimal'];
 
 export const defaultProfile: Profile = {
   name: '',
@@ -26,9 +29,12 @@ export const defaultProfile: Profile = {
   },
   numbering: DEFAULT_NUMBERING,
   taxPresets: [],
+  invoiceColor: DEFAULT_COLOR,
+  invoiceStyle: 'classic',
+  signature: '',
 };
 
-export const initialState: AppData = { profile: defaultProfile, clients: [], invoices: [] };
+export const initialState: AppData = { profile: defaultProfile, clients: [], invoices: [], expenses: [] };
 
 // Fills in anything missing, so data saved by an older version keeps working.
 export function migrateProfile(p: Partial<Profile> & { defaultNote?: string } = {}): Profile {
@@ -39,6 +45,8 @@ export function migrateProfile(p: Partial<Profile> & { defaultNote?: string } = 
   profile.uiLanguage = normLang(profile.uiLanguage);
   profile.numbering = normalizeNumbering(p.numbering);
   profile.taxPresets = Array.isArray(p.taxPresets) ? p.taxPresets : [];
+  if (!/^#[0-9a-f]{6}$/i.test(profile.invoiceColor)) profile.invoiceColor = DEFAULT_COLOR;
+  if (!STYLES.includes(profile.invoiceStyle)) profile.invoiceStyle = 'classic';
   return profile;
 }
 
@@ -47,6 +55,7 @@ export const hydrate = (data: Partial<AppData> = {}): AppData => ({
   profile: migrateProfile(data.profile),
   clients: Array.isArray(data.clients) ? data.clients : [],
   invoices: Array.isArray(data.invoices) ? data.invoices : [],
+  expenses: Array.isArray(data.expenses) ? data.expenses : [],
 });
 
 function upsert<T extends { id: string }>(list: T[], item: T): T[] {
@@ -65,6 +74,9 @@ export type Action =
   | { type: 'invoice/save'; invoice: Invoice }
   | { type: 'invoice/delete'; id: string }
   | { type: 'invoice/status'; id: string; status: Status }
+  | { type: 'invoice/archive'; id: string; archived: boolean }
+  | { type: 'expense/save'; expense: Expense }
+  | { type: 'expense/delete'; id: string }
   | { type: 'data/import'; data: Partial<AppData> };
 
 export function reducer(state: AppData, action: Action): AppData {
@@ -89,6 +101,15 @@ export function reducer(state: AppData, action: Action): AppData {
         ...state,
         invoices: state.invoices.map((i) => (i.id === action.id ? { ...i, status: action.status } : i)),
       };
+    case 'invoice/archive':
+      return {
+        ...state,
+        invoices: state.invoices.map((i) => (i.id === action.id ? { ...i, archived: Boolean(action.archived) } : i)),
+      };
+    case 'expense/save':
+      return { ...state, expenses: upsert(state.expenses, action.expense) };
+    case 'expense/delete':
+      return { ...state, expenses: state.expenses.filter((e) => e.id !== action.id) };
     case 'data/import':
       return hydrate(action.data);
     default:
