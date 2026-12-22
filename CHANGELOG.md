@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Dashboard redesigned: a "To collect" card, income, expenses and net income, a chart of invoiced against spent, a "Needs attention" list, and cleaner status and top-client cards
+
 ## 0.3.0 (2026-12-22)
 
 - The logo's main colours are offered as theme colours, and "Use my logo's colour" saves a named theme
@@ -11,7 +15,6 @@
 - Invoices list: Unpaid / Pending / Paid / Archived tabs, date range, filters, sortable columns, paging, CSV export, and archiving invoices
 - Invoice style: Classic, Modern or Minimal layout, theme colour and a drawn or typed signature (per invoice, with defaults in Configuration)
 - Expenses and a Profit and loss report
-- Dashboard redesigned: a "To collect" card, income, expenses and net income, a chart of invoiced against spent, a "Needs attention" list, and cleaner status and top-client cards
 - Notifications bell for overdue and soon-due invoices
 - The server now stores expenses (older saves without them still work)
 - Rebuilt the interface with shadcn/ui (Radix + Tailwind CSS), Recharts and Lucide icons: sidebar layout, cards, tables, dialogs and toasts
