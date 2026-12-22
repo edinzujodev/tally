@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Configuration is now organised into Business, Invoices, Appearance and Your data, with a save bar that appears when something changed
+- A step-by-step setup guide on first run (language, business, payment, invoice defaults, numbers and taxes, look); it can be skipped or rerun from Configuration
 - New look: white sidebar with a New invoice button, indigo accent, soft cards
 - Invoices list: Unpaid / Pending / Paid / Archived tabs, date range, filters, sortable columns, paging, CSV export, and archiving invoices
 - Invoice style: Classic, Modern or Minimal layout, theme colour and a drawn or typed signature (per invoice, with defaults in Configuration)

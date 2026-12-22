@@ -12,6 +12,12 @@ describe('migrateProfile', () => {
     expect(p.taxPresets).toEqual([]);
     expect(p.uiLanguage).toBe('en-US');
   });
+
+  it('treats existing data with a business name as already set up, and empty data as new', () => {
+    expect(migrateProfile({ name: 'Acme' }).onboarded).toBe(true);
+    expect(migrateProfile({}).onboarded).toBe(false);
+    expect(migrateProfile({ name: 'Acme', onboarded: false }).onboarded).toBe(false);
+  });
 });
 
 describe('hydrate', () => {

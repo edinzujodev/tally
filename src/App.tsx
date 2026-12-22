@@ -7,6 +7,7 @@ import Clients from '@/pages/Clients';
 import Configuration from '@/pages/Configuration';
 import Expenses from '@/pages/Expenses';
 import Reports from '@/pages/Reports';
+import Onboarding from '@/components/Onboarding';
 import NotificationsBell from '@/components/NotificationsBell';
 import { Button } from '@/components/ui/button';
 import Logo from '@/components/Logo';
@@ -28,6 +29,7 @@ export default function App() {
   const { state, mode } = useStore();
   const tr = useTr();
   const p = state.profile;
+  if (!p.onboarded) return <Onboarding />;
   const initials = (p.name || 'T').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 
   return (

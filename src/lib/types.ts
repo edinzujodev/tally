@@ -106,6 +106,8 @@ export interface Profile extends Party {
   invoiceColor: string;
   invoiceStyle: InvoiceStyle;
   signature: string;
+  /** False until the first-run setup guide has been completed or skipped. */
+  onboarded: boolean;
 }
 
 export interface Expense {

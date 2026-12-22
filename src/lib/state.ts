@@ -32,6 +32,7 @@ export const defaultProfile: Profile = {
   invoiceColor: DEFAULT_COLOR,
   invoiceStyle: 'classic',
   signature: '',
+  onboarded: false,
 };
 
 export const initialState: AppData = { profile: defaultProfile, clients: [], invoices: [], expenses: [] };
@@ -47,6 +48,8 @@ export function migrateProfile(p: Partial<Profile> & { defaultNote?: string } = 
   profile.taxPresets = Array.isArray(p.taxPresets) ? p.taxPresets : [];
   if (!/^#[0-9a-f]{6}$/i.test(profile.invoiceColor)) profile.invoiceColor = DEFAULT_COLOR;
   if (!STYLES.includes(profile.invoiceStyle)) profile.invoiceStyle = 'classic';
+  // Data saved before the setup guide existed counts as set up when it already has a business name.
+  profile.onboarded = typeof p.onboarded === 'boolean' ? p.onboarded : Boolean(String(p.name || '').trim());
   return profile;
 }
 

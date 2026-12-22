@@ -8,7 +8,7 @@ import Logo from './Logo';
 // Shown once, the first time Tally runs (and when the user asks to change it).
 export default function Setup({ onChoose }: { onChoose: (mode: StorageMode) => void }) {
   const lang = normLang(navigator.language);
-  const tr = (text: string) => translate(lang, text);
+  const tr = (text: string, vars?: Record<string, string | number>) => translate(lang, text, vars);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -37,6 +37,7 @@ export default function Setup({ onChoose }: { onChoose: (mode: StorageMode) => v
         <Logo size={36} />
         <span className="text-xl font-semibold">Tally</span>
       </div>
+      <p className="mb-1 text-xs font-medium text-muted-foreground">{tr('Step {n} of {total}', { n: 1, total: 7 })}</p>
       <h1 className="text-3xl font-semibold tracking-tight">{tr('Welcome to Tally')}</h1>
       <p className="mt-2 text-muted-foreground">{tr('Where should Tally keep your data?')}</p>
       <div className="mt-6 grid gap-3">
