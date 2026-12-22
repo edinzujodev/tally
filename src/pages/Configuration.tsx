@@ -18,11 +18,11 @@ import type { AppData, Profile } from '@/lib/types';
 
 type Tab = 'business' | 'invoices' | 'appearance' | 'data';
 
-const TABS: { id: Tab; label: string; hint: string; icon: LucideIcon }[] = [
-  { id: 'business', label: 'Business', hint: 'Who you are and how to pay you', icon: Building2 },
-  { id: 'invoices', label: 'Invoices', hint: 'Language, numbers, notes and taxes', icon: FileText },
-  { id: 'appearance', label: 'Appearance', hint: 'App language, colour, layout, signature', icon: Palette },
-  { id: 'data', label: 'Your data', hint: 'Backups, export and storage', icon: Database },
+const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
+  { id: 'business', label: 'Business', icon: Building2 },
+  { id: 'invoices', label: 'Invoices', icon: FileText },
+  { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'data', label: 'Your data', icon: Database },
 ];
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
@@ -82,8 +82,6 @@ export default function Configuration() {
     toast.success(tr('Saved'));
   };
 
-  const active = TABS.find((t) => t.id === tab)!;
-
   return (
     <form onSubmit={save} className="pb-20">
       <PageHeader title={tr('Configuration')} description={tr('Defaults used for every new invoice.')} />
@@ -108,8 +106,6 @@ export default function Configuration() {
         </nav>
 
         <div className="grid min-w-0 gap-5">
-          <p className="text-sm text-muted-foreground">{tr(active.hint)}</p>
-
           {tab === 'business' && (
             <>
               <Section title={tr('Business details')} description={tr('Printed at the top of every invoice.')}>
