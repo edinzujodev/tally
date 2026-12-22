@@ -1,6 +1,8 @@
+import html2canvas from 'html2canvas';
+import { jsPDF } from 'jspdf';
+
 // Renders a DOM node to a multi-page A4 PDF and downloads it.
 export async function exportElementToPdf(el: HTMLElement, filename: string) {
-  const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
   const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   const pageW = pdf.internal.pageSize.getWidth();

@@ -24,7 +24,8 @@ export const CURRENCIES = (() => {
     names = null;
   }
   return codes
-    .map((code) => ({ code, name: (names ? names.of(code) : code) || code }))
+    // "Bosnia-Herzegovina Convertible Mark" is too long for the dropdowns.
+    .map((code) => ({ code, name: code === 'BAM' ? 'BiH Convertible Mark' : (names ? names.of(code) : code) || code }))
     .sort((a, b) => a.code.localeCompare(b.code));
 })();
 
