@@ -92,6 +92,9 @@ export interface TaxPreset {
   rate: Amount;
 }
 
+/** A saved invoice colour with a name, e.g. made from the logo. */
+export interface Theme { id: string; name: string; color: string }
+
 export interface Profile extends Party {
   email: string;
   logo: string;
@@ -106,6 +109,7 @@ export interface Profile extends Party {
   invoiceColor: string;
   invoiceStyle: InvoiceStyle;
   signature: string;
+  themes: Theme[];
   /** False until the first-run setup guide has been completed or skipped. */
   onboarded: boolean;
 }

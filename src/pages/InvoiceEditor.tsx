@@ -413,6 +413,8 @@ export default function InvoiceEditor() {
             <CardHeader><CardTitle>{tr('Style')}</CardTitle></CardHeader>
             <CardContent>
               <InvoiceStyleFields
+                logo={state.profile.logo}
+                themes={state.profile.themes}
                 color={inv.color || state.profile.invoiceColor}
                 style={inv.style || state.profile.invoiceStyle}
                 signature={inv.signature || ''}

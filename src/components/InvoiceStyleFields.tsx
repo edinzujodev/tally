@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { PenLine, Trash2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { PenLine, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import SignatureDialog from '@/components/SignatureDialog';
+import { logoColors } from '@/lib/logo-color';
 import { useTr } from '@/lib/ui';
 import { STYLES } from '@/lib/state';
-import type { InvoiceStyle } from '@/lib/types';
+import type { InvoiceStyle, Theme } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 export const SWATCHES = ['#5b4fe0', '#0ea5a4', '#ef4565', '#22b573', '#f59e0b', '#1f2937'];
@@ -28,14 +29,38 @@ function Thumb({ style, color }: { style: InvoiceStyle; color: string }) {
 }
 
 // Colour, layout and signature of an invoice. Used for each invoice and for the defaults in Configuration.
-export default function InvoiceStyleFields({ color, style, signature, onChange }: {
+export default function InvoiceStyleFields({ color, style, signature, logo, themes = [], onRemoveTheme, onChange }: {
   color: string;
   style: InvoiceStyle;
   signature: string;
+  /** The business logo; its main colours are offered as theme colours. */
+  logo?: string;
+  /** Saved named themes, shown as chips. */
+  themes?: Theme[];
+  onRemoveTheme?: (id: string) => void;
   onChange: (patch: { color?: string; style?: InvoiceStyle; signature?: string }) => void;
 }) {
   const tr = useTr();
   const [signing, setSigning] = useState(false);
+  const [fromLogo, setFromLogo] = useState<string[]>([]);
+  useEffect(() => {
+    let live = true;
+    if (!logo) setFromLogo([]);
+    else logoColors(logo).then((c) => live && setFromLogo(c));
+    return () => { live = false; };
+  }, [logo]);
+  const swatch = (c: string, title?: string) => (
+    <button
+      key={c}
+      type="button"
+      title={title}
+      aria-label={title ? `${title} ${c}` : c}
+      aria-pressed={color.toLowerCase() === c}
+      onClick={() => onChange({ color: c })}
+      className={cn('size-8 rounded-full ring-offset-2 ring-offset-card transition', color.toLowerCase() === c && 'ring-2 ring-primary')}
+      style={{ background: c }}
+    />
+  );
   return (
     <div className="grid gap-5">
       <div className="grid gap-2">
@@ -59,22 +84,31 @@ export default function InvoiceStyleFields({ color, style, signature, onChange }
       <div className="grid gap-2">
         <span className="text-sm font-medium">{tr('Theme color')}</span>
         <div className="flex flex-wrap items-center gap-2.5">
-          {SWATCHES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-label={c}
-              aria-pressed={color.toLowerCase() === c}
-              onClick={() => onChange({ color: c })}
-              className={cn('size-8 rounded-full ring-offset-2 ring-offset-card transition', color.toLowerCase() === c && 'ring-2 ring-primary')}
-              style={{ background: c }}
-            />
-          ))}
+          {fromLogo.length > 0 && (
+            <>
+              {fromLogo.map((c) => swatch(c, tr('From your logo')))}
+              <span className="mx-1 h-6 w-px bg-border" aria-hidden="true" />
+            </>
+          )}
+          {SWATCHES.filter((c) => !fromLogo.includes(c)).map((c) => swatch(c))}
           <label className="relative size-8 cursor-pointer overflow-hidden rounded-full border-2 border-dashed text-center text-xs leading-7 text-muted-foreground" title={tr('Pick any color')}>
             +
             <input type="color" value={color} onChange={(e) => onChange({ color: e.target.value })} className="absolute inset-0 size-full cursor-pointer opacity-0" aria-label={tr('Pick any color')} />
           </label>
         </div>
+        {themes.length > 0 && (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {themes.map((t) => (
+              <span key={t.id} className={cn('inline-flex items-center gap-1.5 rounded-full border py-1 pr-1.5 pl-2.5 text-xs', color.toLowerCase() === t.color.toLowerCase() && 'border-primary bg-accent')}>
+                <button type="button" className="inline-flex items-center gap-1.5" onClick={() => onChange({ color: t.color })}>
+                  <span className="size-3.5 rounded-full" style={{ background: t.color }} />
+                  {t.name}
+                </button>
+                {onRemoveTheme && <button type="button" aria-label={tr('Remove')} className="rounded-full p-0.5 text-muted-foreground hover:text-foreground" onClick={() => onRemoveTheme(t.id)}><X className="size-3" /></button>}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-2">

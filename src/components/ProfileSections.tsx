@@ -127,24 +127,32 @@ export function InvoiceDefaultFields({ p, change }: SectionProps) {
 
 export function StyleFields({ p, change }: SectionProps) {
   const tr = useTr();
-  const fromLogo = async () => {
+  // Saves a theme named after the business, using the logo's main colour, and selects it.
+  const addLogoTheme = async () => {
     const color = await logoColor(p.logo);
-    if (color) change({ invoiceColor: color });
-    else toast.error(tr('Could not find a colour in the logo.'));
+    if (!color) { toast.error(tr('Could not find a colour in the logo.')); return; }
+    const name = p.name.trim() || tr('My logo');
+    const existing = p.themes.find((t) => t.color.toLowerCase() === color);
+    const themes = existing ? p.themes : [...p.themes, { id: uid(), name, color }];
+    change({ themes, invoiceColor: color });
+    toast.success(existing ? tr('Theme "{name}" is already saved. Selected.', { name: existing.name }) : tr('Theme "{name}" added and selected.', { name }));
   };
   return (
     <div className="grid gap-4">
       {p.logo && (
         <div className="flex items-center gap-3">
-          <img src={p.logo} alt="" className="h-8 max-w-24 object-contain" />
-          <Button type="button" variant="outline" size="sm" onClick={fromLogo}><Palette /> {tr("Use my logo's colour")}</Button>
+          <img src={p.logo} alt="" className="h-8 max-w-24 rounded-sm object-contain" />
+          <Button type="button" variant="outline" size="sm" onClick={addLogoTheme}><Palette /> {tr("Use my logo's colour")}</Button>
         </div>
       )}
       <InvoiceStyleFields
-      color={p.invoiceColor}
-      style={p.invoiceStyle}
-      signature={p.signature}
-      onChange={(patch) => change({ ...(patch.color !== undefined && { invoiceColor: patch.color }), ...(patch.style !== undefined && { invoiceStyle: patch.style }), ...(patch.signature !== undefined && { signature: patch.signature }) })}
+        logo={p.logo}
+        themes={p.themes}
+        onRemoveTheme={(id) => change({ themes: p.themes.filter((t) => t.id !== id) })}
+        color={p.invoiceColor}
+        style={p.invoiceStyle}
+        signature={p.signature}
+        onChange={(patch) => change({ ...(patch.color !== undefined && { invoiceColor: patch.color }), ...(patch.style !== undefined && { invoiceStyle: patch.style }), ...(patch.signature !== undefined && { signature: patch.signature }) })}
       />
     </div>
   );

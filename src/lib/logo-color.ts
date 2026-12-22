@@ -1,8 +1,13 @@
 // Finds the main colour of a logo, to use as the invoice theme colour.
 
-/** Most common strong colour in RGBA pixel data. Ignores transparent, near-white, near-black and grey pixels. */
-export function dominantColor(data: ArrayLike<number>): string | null {
-  const buckets = new Map<number, { n: number; r: number; g: number; b: number }>();
+type Bucket = { n: number; r: number; g: number; b: number };
+const hexOf = (b: Bucket) => '#' + [b.r, b.g, b.b].map((v) => Math.round(v / b.n).toString(16).padStart(2, '0')).join('');
+const rgbOf = (b: Bucket) => [b.r / b.n, b.g / b.n, b.b / b.n];
+
+/** The most common strong colours in RGBA pixel data, most common first, skipping near-duplicates.
+ *  Ignores transparent, near-white, near-black and grey pixels. */
+export function dominantColors(data: ArrayLike<number>, count = 3): string[] {
+  const buckets = new Map<number, Bucket>();
   for (let i = 0; i + 3 < data.length; i += 4) {
     const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
     if (a < 200) continue;
@@ -16,15 +21,22 @@ export function dominantColor(data: ArrayLike<number>): string | null {
     bucket.n++; bucket.r += r; bucket.g += g; bucket.b += b;
     buckets.set(key, bucket);
   }
-  let best: { n: number; r: number; g: number; b: number } | null = null;
-  for (const bucket of buckets.values()) if (!best || bucket.n > best.n) best = bucket;
-  if (!best) return null;
-  const hex = (v: number) => Math.round(v / best!.n).toString(16).padStart(2, '0');
-  return `#${hex(best.r)}${hex(best.g)}${hex(best.b)}`;
+  const ranked = [...buckets.values()].sort((x, y) => y.n - x.n);
+  const picked: Bucket[] = [];
+  for (const bucket of ranked) {
+    const [r, g, b] = rgbOf(bucket);
+    const close = picked.some((p) => { const [pr, pg, pb] = rgbOf(p); return Math.hypot(r - pr, g - pg, b - pb) < 70; });
+    // Skip tiny specks (anti-aliasing) too.
+    if (!close && bucket.n >= ranked[0].n * 0.02) picked.push(bucket);
+    if (picked.length === count) break;
+  }
+  return picked.map(hexOf);
 }
 
-/** The main colour of an image given as a data URL, or null when it has no clear colour. */
-export function logoColor(src: string): Promise<string | null> {
+export const dominantColor = (data: ArrayLike<number>): string | null => dominantColors(data, 1)[0] ?? null;
+
+/** The main colours of an image given as a data URL (empty when it has no clear colour). */
+export function logoColors(src: string, count = 3): Promise<string[]> {
   return new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
@@ -33,11 +45,14 @@ export function logoColor(src: string): Promise<string | null> {
       canvas.width = size;
       canvas.height = size;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return resolve(null);
+      if (!ctx) return resolve([]);
       ctx.drawImage(img, 0, 0, size, size);
-      resolve(dominantColor(ctx.getImageData(0, 0, size, size).data));
+      resolve(dominantColors(ctx.getImageData(0, 0, size, size).data, count));
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => resolve([]);
     img.src = src;
   });
 }
+
+/** The main colour of an image, or null when it has no clear colour. */
+export const logoColor = async (src: string) => (await logoColors(src, 1))[0] ?? null;

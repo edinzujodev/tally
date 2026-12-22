@@ -11,3 +11,14 @@ describe('dominantColor', () => {
     expect(dominantColor([...px(255, 255, 255), ...px(0, 0, 0)])).toBeNull();
   });
 });
+
+import { dominantColors } from './logo-color';
+
+describe('dominantColors', () => {
+  it('returns distinct colours, most common first, skipping near-duplicates and specks', () => {
+    const navy = Array(50).fill([16, 50, 90, 255]).flat();
+    const navy2 = Array(5).fill([20, 54, 94, 255]).flat();
+    const cyan = Array(10).fill([100, 225, 230, 255]).flat();
+    expect(dominantColors([...navy, ...navy2, ...cyan], 3)).toEqual(['#10325a', '#64e1e6']);
+  });
+});

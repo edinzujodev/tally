@@ -283,4 +283,8 @@ export const DE: Record<string, string> = {
   "Finish setup": "Einrichtung abschließen",
   "Use my logo's colour": "Farbe meines Logos verwenden",
   "Could not find a colour in the logo.": "Im Logo wurde keine Farbe gefunden.",
+  "From your logo": "Aus Ihrem Logo",
+  "My logo": "Mein Logo",
+  "Theme \"{name}\" added and selected.": "Design „{name}“ hinzugefügt und ausgewählt.",
+  "Theme \"{name}\" is already saved. Selected.": "Design „{name}“ ist bereits gespeichert. Ausgewählt.",
 };

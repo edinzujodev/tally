@@ -283,4 +283,8 @@ export const BS: Record<string, string> = {
   "Finish setup": "Završi postavljanje",
   "Use my logo's colour": "Koristi boju mog logotipa",
   "Could not find a colour in the logo.": "U logotipu nije pronađena boja.",
+  "From your logo": "Iz vašeg logotipa",
+  "My logo": "Moj logotip",
+  "Theme \"{name}\" added and selected.": "Tema \"{name}\" je dodana i odabrana.",
+  "Theme \"{name}\" is already saved. Selected.": "Tema \"{name}\" je već sačuvana. Odabrana.",
 };
