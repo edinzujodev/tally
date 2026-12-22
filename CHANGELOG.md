@@ -1,7 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-22)
 
+- The logo's main colours are offered as theme colours, and "Use my logo's colour" saves a named theme
+- The BAM currency is shown as "BiH Convertible Mark" so it fits the dropdowns
+- PDF export no longer loads its libraries on demand, which could fail with "Failed to fetch dynamically imported module"
 - Configuration is now organised into Business, Invoices, Appearance and Your data, with a save bar that appears when something changed
 - A step-by-step setup guide on first run (language, business, payment, invoice defaults, numbers and taxes, look); it can be skipped or rerun from Configuration
 - New look: white sidebar with a New invoice button, indigo accent, soft cards

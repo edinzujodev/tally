@@ -50,6 +50,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: assets
@@ -57,4 +58,11 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" assets/*.zip --repo "${{ github.repository }}" --title "Tally ${{ github.ref_name }}" --generate-notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          notes="docs/release-notes/${version}.md"
+          if [ -f "$notes" ]; then
+            gh release create "$GITHUB_REF_NAME" assets/*.zip --repo "$GITHUB_REPOSITORY" --title "$(sed -n '1s/^## //p' "$notes")" --notes-file "$notes"
+          else
+            gh release create "$GITHUB_REF_NAME" assets/*.zip --repo "$GITHUB_REPOSITORY" --title "Tally ${version}" --generate-notes
+          fi
